@@ -446,8 +446,8 @@ window.CVNovasHistoriasDados={"versao": 1, "status": "PROPOSTAS_NOVAS_EM_COPIA_D
   Object.defineProperty(P,'naturalHeight',{configurable:true,enumerable:true,get(){ask(this);return dH.get.call(this);}});
   Object.defineProperty(P,'complete',{configurable:true,enumerable:true,get(){ask(this);return dC.get.call(this);}});
   function realReady(im){return dC.get.call(im)&&dW.get.call(im)>0;}
-  function release(im){if(im.__rel||im.__big||im.isConnected)return false;/* 26/out: a arte do mapa onde o herói está nunca sai (senão aparecia o mapa velho ao voltar da batalha) */try{if(window.__KEEPIMG&&window.__KEEPIMG.has(im))return false;}catch(_){}try{if(window.__KEEPUI&&window.__KEEPUI.has(im))return false;}catch(_){}const w=dW.get.call(im),h=dH.get.call(im);if(!w||!realReady(im))return false;
-    if(w*h<MINPX)return false;
+  function release(im,peq){if(im.__rel||im.__big||im.isConnected)return false;/* 26/out: a arte do mapa onde o herói está nunca sai (senão aparecia o mapa velho ao voltar da batalha) */try{if(window.__KEEPIMG&&window.__KEEPIMG.has(im))return false;}catch(_){}try{if(window.__KEEPUI&&window.__KEEPUI.has(im))return false;}catch(_){}const w=dW.get.call(im),h=dH.get.call(im);if(!w||!realReady(im))return false;
+    if(w*h<(peq?60000:MINPX))return false;
     const src=dS.get.call(im)===''?null:im.src;if(!src||src.startsWith('data:image/gif'))return false;
     try{im.onload=null;im.onerror=null;}catch(_){}
     im.__rel={src};im.__inner=1;try{dS.set.call(im,BL);}finally{im.__inner=0;}
@@ -471,6 +471,8 @@ window.CVNovasHistoriasDados={"versao": 1, "status": "PROPOSTAS_NOVAS_EM_COPIA_D
       if(back.length&&now()-mStart>1500){for(let k=0;k<2&&back.length;k++){const im=back.shift();if(im.__rel)bringBack(im);}}
     }catch(_){}},250);
   setInterval(()=>{try{if(!['','boot','title'].includes(MODE))sweep(MEMFRACO?12000:MEMFORTE?180000:25000,false);}catch(_){}},5000);
+  /* PEQUENAS10MIN29NOV (queda com 887 MB de imagens depois de 3 h; Felipe: 'sim'): imagem pequena (menos de 1 milhão de pontos) nunca saía da memória e ia acumulando a sessão inteira. Agora a que ficou 10 minutos sem ser usada sai e volta sozinha quando o jogo pedir de novo (como na 1ª vez). Caixas de fala, mapa atual e peças na tela continuam protegidas. */
+  setInterval(()=>{try{if(['','boot','title'].includes(MODE))return;const t=now();let n=0;for(const w of ALL){const im=w.deref();if(!im)continue;const lt=im.__lt||0;if(lt>0&&t-lt>600000&&release(im,true))n++;}if(n)try{window.__EV&&__EV('soltou '+n+' pequenas ('+MODE+')');}catch(_){}}catch(_){}},30000);window.__soltaPeq=(idle)=>{const t=now();let n=0;for(const w of ALL){const im=w.deref();if(!im)continue;const lt=im.__lt||0;if(lt>0&&t-lt>(idle||600000)&&release(im,true))n++;}return n;};
 }catch(e){}})();
 
 /* LAZYIMG05NOV (05/nov, Felipe: "executa essas otimizações"): o jogo abria ~2000 imagens (≈1,6 GB na memória) já na tela de título.

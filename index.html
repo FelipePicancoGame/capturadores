@@ -6561,6 +6561,7 @@ function drawDex(u){UKWAIT=null;if(drawDexArt(u)||ukWaitDraw(u))return;const st=
     const my=ch*.48+(cau?Math.sin(t/12+k)*1.2:0),ms=Math.min(.62,cw/78);E(cw/2,ch*.64,cw*.24,2.2,'rgba(0,0,0,.35)',0,false);
     if(cau)drawMon(sp,cw/2,my,ms);else{b.save();b.globalAlpha=ap*(seen?.85:.5);b.translate(cw/2,my);b.scale(ms,ms);b.imageSmoothingEnabled=false;b.drawImage(silhouette(sp),-40,-44,80,80);b.restore();if(!seen)T('?',x+cw/2,y+my-8,10,'center','rgba(255,255,255,.35)',12);}
     b.restore();
+    if(ap>.6&&seen&&EVO[sp]){const ev=EVO[sp],pw=24,ph=9,px2=x+cw-pw-2,py2=y+2;rrect(px2,py2,pw,ph,4,'rgba(10,20,50,.85)',false);T((window.CVLANG==='en'?'Lv ':'Nv ')+ev[1],px2+pw/2,py2+1.5,5.2,'center','#7dffb0',pw-2);}
     if(ap>.6){T(seen?SP[sp].name:'???',x+cw/2,y+ch-17,6.4,'center',cau?C.white:'#9a94b8',cw-4,cau?C.ink:null);if(cau){typeFill(x+cw/2-15,y+ch-9,30,7,3,sp);T(typeName(sp),x+cw/2,y+ch-9,5,'center',C.white,28);}else if(seen)T('visto',x+cw/2,y+ch-9,5.2,'center','#c8a0a0',28);}
     u.rects.push({x,y,w:cw,h:ch,i:k});});
   backBtn(u,W/2-40,H-22,80,102);const by=H-45;[['◀',6,st.pg>0,100],['▶',W-42,st.pg<pages-1,101]].forEach(([s2,x,on,i])=>{rrect(x,by,36,17,7,on?'#c84a4a':'#4a4660');T(s2,x+18,by+3.5,9,'center',C.white,30);u.rects.push({x,y:by,w:36,h:17,i});});
@@ -14130,6 +14131,8 @@ function drawDexArt(u){const st=u.cfg.dex;if(!ukReady('colecao'))return false;st
     else ukD(C2,'interr',x+w/2-45,y+40,90,105);
     ukT(String(num).padStart(2,'0'),x+29,y+31,22,'#fff','center',40,4,'#06183a');
     if(cau)ukD(C2,'selo',x+w-52,y+6,46,46);
+    /* EVONIVEL29NOV (Felipe: 'coloque na coleção qual nível cada um evolui'): selo com o nível em que esse monstrinho evolui (só para quem já foi visto e ainda evolui) */
+    {const ev=seen&&EVO[sp];if(ev){const pw=112,ph=40,px2=x+w-pw-12,py2=y+140;b.save();b.fillStyle='rgba(10,20,50,.82)';rpath(px2,py2,pw,ph,17);b.fill();b.lineWidth=2.5;b.strokeStyle='#7dffb0';b.stroke();b.restore();ukT((window.CVLANG==='en'?'Lv ':'Nv ')+ev[1]+' ▲',px2+pw/2,py2+ph/2,24,'#7dffb0','center',pw-10,4,'#06183a');}}
     ukT(seen?SP[sp].name:'???',x+w/2,y+196,27,'#fff','center',w-50,6,'#1a1030');
     ukT(cau?typeName(sp):seen?'VISTO':'NÃO ENCONTRADO',x+w/2,y+220,cau?18:16,cau?'#ffeccc':'#c8d6f0','center',w-60,4,'#1a1030');
     b.restore();u.rects.push(V.R(x,y,w,h,k));});

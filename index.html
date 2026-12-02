@@ -9437,15 +9437,15 @@ const CHAOFB={ruinas:'montanha',castelo:'montanha',outono:'campo'};function chao
 function STGB(mode){return STG&&STG.mode===mode?STG.bio:null;}
 function STGM(mode){return STG&&STG.mode===mode?STG.mult:1;}
 /* SEMFIM01DEZ (Felipe 01/dez: 'acabou as fases' → escolheu C: DESAFIO SEM FIM já e Mundo 4 quando a arte chegar; 'faz em todos'):
-   depois das 45 fases da Muralha, Torres e Horda vem o DESAFIO SEM FIM: fase 46, 47, 48... repetindo os cenários do Mundo 3,
+   depois das 45 fases da Muralha, Torres, Horda e Arena vem o DESAFIO SEM FIM: fase 46, 47, 48... repetindo as 5 últimas fases do Mundo 3 (com chefe a cada 5),
    cada fase 6% mais forte que a anterior (a 46 já começa 20% acima). Recorde e próxima fase em flags.endl[modo] = {n, best}. */
-function endlOpen(key){try{if(!['wall','td','surv'].includes(key))return false;return stgState(key).stars.every(x=>x>0);}catch(e){return false;}}
+function endlOpen(key){try{if(!['wall','td','surv','arena'].includes(key))return false;return stgState(key).stars.every(x=>x>0);}catch(e){return false;}}
 function endlSt(key){flags.endl=flags.endl||{};return flags.endl[key]=flags.endl[key]||{n:1,best:0};}
 function endlK(n){return 1.2*Math.pow(1.06,Math.max(0,n-1));}
-async function endlPlay(key){const E=endlSt(key),n=E.n,i=2*STGN+((n-1)%STGN),bio=murBioI(i),en=window.CVLANG==='en';
+async function endlPlay(key){const E=endlSt(key),n=E.n,i=STGT-5+((n-1)%5)/* repete as 5 últimas fases do Mundo 3 (a 5ª é chefe) */,bio=key==='arena'?BIOMES[Math.floor(i/3)%BIOMES.length]:murBioI(i),en=window.CVLANG==='en';
   await say(en?`ENDLESS CHALLENGE · STAGE ${45+n}! Every stage gets a little stronger. Your record: ${E.best?'stage '+(45+E.best):'none yet'}.`:`DESAFIO SEM FIM · FASE ${45+n}! Cada fase fica um pouco mais forte. Seu recorde: ${E.best?'fase '+(45+E.best):'nenhum ainda'}.`);
-  await bioTipShow(key,bio);STG={mode:key,i,bio,mult:.85+Math.min(i,15)*.1+Math.max(0,i-15)*.06,endless:n};STGRES=null;
-  try{await ({wall:wallMode,td:towerMode,surv:survMode})[key]();}finally{STG=null;}
+  await bioTipShow(key,bio);STG={mode:key,i,bio,mult:(.85+Math.min(i,15)*.1+Math.max(0,i-15)*.06)*(key==='arena'?endlK(n):1),endless:n};STGRES=null;
+  try{await ({wall:wallMode,td:towerMode,surv:survMode,arena:arenaStage})[key]();}finally{STG=null;}
   const R=STGRES;STGRES=null;if(!R)return null;
   if(R.win){const rec=n>E.best;E.best=Math.max(E.best,n);E.n=n+1;const g=3+(n%5===0?10:0),c=40+5*n;addGems(g);flags.coins=(flags.coins||0)+c;try{ecoWeek();}catch(e){}saveGame();tone([523,659,784,1047],.08);
     await say(en?`STAGE ${45+n} CLEARED!${rec?' NEW RECORD!':''} +${g} ${g>1?'crystals':'crystal'} 💎 and +${c} coins.`:`FASE ${45+n} VENCIDA!${rec?' RECORDE NOVO!':''} +${g} ${g>1?'cristais':'cristal'} 💎 e +${c} moedas.`);}
@@ -9454,7 +9454,7 @@ async function endlPlay(key){const E=endlSt(key),n=E.n,i=2*STGN+((n-1)%STGN),bio
 async function endlLoop(key){for(let k=0;k<999;k++){const w=await endlPlay(key);if(w===null)return;const en=window.CVLANG==='en',E=endlSt(key);
   const k2=await choose([w?(en?`STAGE ${45+E.n}`:`FASE ${45+E.n}`):(en?'TRY AGAIN':'TENTAR DE NOVO'),en?'STAGE MAP':'MAPA DE FASES'],{noCancel:true,cadAsk:{q:w?(en?'Keep going in the endless challenge?':'Continuar no desafio sem fim?'):(en?'Want to try again?':'Quer tentar de novo?'),nf:1,cols:['#1f7a3a','#6a6488']}});if(k2!==0)return;}}
 async function endlAsk(key){const en=window.CVLANG==='en',E=endlSt(key);const k=await choose([en?`♾️ ENDLESS · STAGE ${45+E.n}`:`♾️ SEM FIM · FASE ${45+E.n}`,en?'REPLAY STAGE 15':'REPETIR FASE 15'],{noCancel:true,cadAsk:{q:en?`You beat all 45 stages! Record: ${E.best?'stage '+(45+E.best):'—'}`:`Você venceu as 45 fases! Recorde: ${E.best?'fase '+(45+E.best):'—'}`,nf:1,cols:['#7a3ab0','#6a6488']}});if(k===0){await endlLoop(key);return true;}return false;}
-async function endlNotice(key){if(!endlOpen(key)||flags['endlok_'+key])return;flags['endlok_'+key]=1;saveGame();await say(window.CVLANG==='en'?'ENDLESS CHALLENGE unlocked! Tap stage 15 of World 3 and pick ENDLESS: stage 46, 47, 48... each one stronger. How far can you go?':'DESAFIO SEM FIM liberado! Toque na fase 15 do Mundo 3 e escolha SEM FIM: fase 46, 47, 48... cada uma mais forte. Até onde você chega?');}
+async function endlNotice(key){if(!endlOpen(key)||flags['endlok_'+key])return;if(key==='arena'){flags['endlok_'+key]=1;saveGame();await say(window.CVLANG==='en'?'ENDLESS CHALLENGE unlocked! Tap Floor 15 of Chapter 3 and pick ENDLESS: floor 46, 47, 48... each one stronger.':'DESAFIO SEM FIM liberado! Toque no Andar 15 do Capítulo 3 e escolha SEM FIM: andar 46, 47, 48... cada um mais forte.');return;}flags['endlok_'+key]=1;saveGame();await say(window.CVLANG==='en'?'ENDLESS CHALLENGE unlocked! Tap stage 15 of World 3 and pick ENDLESS: stage 46, 47, 48... each one stronger. How far can you go?':'DESAFIO SEM FIM liberado! Toque na fase 15 do Mundo 3 e escolha SEM FIM: fase 46, 47, 48... cada uma mais forte. Até onde você chega?');}
 
 function bioRecolor(cv,bio){if(!bio||!bio.pal)return cv;try{const x=cv.getContext('2d'),id=x.getImageData(0,0,cv.width,cv.height),d=id.data,[A,B2]=bio.pal,pm=bio.path;
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i],g=d[i+1],bl=d[i+2];
@@ -11391,7 +11391,7 @@ async function arenaSolo(){await fadeTo(1);portraitScreen();document.body.classL
   await new Promise(r=>{AR.done=r;});await fadeTo(1);document.body.classList.remove('nopad');worldScreen();G.mode='world';AR=null;saveGame();await fadeTo(0);}
 async function arenaMode2(){if(!party.length){await say('Você precisa de um monstrinho!');return;}let kind='entry';
   while(true){const r=await arLobbyShow(kind);if(!r||r.k==='x')return;
-    if(r.k==='stage'){await stgLaunch('arena',r.i);kind='dg';continue;}
+    if(r.k==='stage'){/* SEMFIM01DEZ: Arena também (Felipe mandou a tela das 45 masmorras vencidas) */if(r.i===STGT-1&&endlOpen('arena')&&await endlAsk('arena')){kind='dg';continue;}await stgLaunch('arena',r.i);try{await endlNotice('arena');}catch(e){}kind='dg';continue;}
     if(r.k==='solo'){await arenaSolo();kind='entry';continue;}
     if(r.k==='coop'||r.k==='pvp'){await arMpLobby(r.k);kind='entry';continue;}}}
 

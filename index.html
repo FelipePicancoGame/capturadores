@@ -10931,7 +10931,7 @@ function renderArena(){const A=AR;if(!A)return;if(window.ARSTY!==0){arRender2();
   /* topo */
   if(arArtOk()){const hg=b.createLinearGradient(0,0,0,30);hg.addColorStop(0,'rgba(16,10,40,.55)');hg.addColorStop(1,'rgba(16,10,40,0)');b.fillStyle=hg;b.fillRect(0,0,W,30);if(!arD('botao_sair',2,5,30,15))rrect(4,5,26,17,4,'#2a1f5a');T('SAIR',20,9,5.6,'center',C.white,20,C.ink);}else{const hg=b.createLinearGradient(0,0,W,0);hg.addColorStop(0,'#5a3ad8');hg.addColorStop(1,'#d83a8a');b.fillStyle=hg;b.fillRect(0,0,W,28);px(0,28,W,1.5,C.yellow);
   rrect(4,5,26,17,4,'#2a1f5a');T('SAIR',17,9,6,'center',C.white);}
-  T('ARENA',W/2,3,9,'center',C.white,70,C.ink);T(A.goal?`Fase ${A.stgI+1} · ${A.goal} ondas`:`recorde: onda ${A.best}`,W/2,16,5.5,'center',A.mp?'rgba(0,0,0,0)':'#ffe8ff');
+  T('ARENA',W/2,3,9,'center',C.white,70,C.ink);T(A.goal?`Fase ${(STG&&STG.endless?45+STG.endless:A.stgI+1)} · ${A.goal} ondas`:`recorde: onda ${A.best}`,W/2,16,5.5,'center',A.mp?'rgba(0,0,0,0)':'#ffe8ff');
   for(let k=0;k<3;k++){if(!arD(k<A.lives?'coracao_cheio':'coracao_vazio',W-35+k*10,5,10,10))T(k<A.lives?'❤':'♡',W-30+k*9,6,7,'center',k<A.lives?'#ff6070':'#806080');}
   /* mana e botões */
   const yB=G2.by+16;if(arD('painel_mana',6,yB-3,54,27)){T('MANA',38,yB+1.5,4.8,'center','#d8e8ff',30);T(String(Math.floor(A.mana)),38,yB+8,8,'center','#ffffff',30,C.ink);}else{rrect(8,yB,50,20,5,'#1a2a5a');T('MANA',33,yB+2,5,'center','#a0c8ff');T(String(Math.floor(A.mana)),33,yB+9,8,'center','#ffffff');}
@@ -10985,7 +10985,7 @@ function arStgPool(bio){const L=(SMMON[bio&&bio.k]||[]).filter(s=>SP[s]&&MONANIM
 async function arenaStage(){if(!STG)return;await fadeTo(1);portraitScreen();document.body.classList.add('nopad');arNew();arDragInit();AR.goal=arStgGoal(STG.i);AR.stgI=STG.i;AR.hpMult=STG.mult*(1+.6*Math.min(1,STG.i/10));AR.pool=arStgPool(STG.bio);
   const bl=(SMMON[STG.bio&&STG.bio.k]||[])[2];if(bl&&SP[bl]&&MONANIM[bl])AR.bossSp=bl;G.mode='arena';await fadeTo(0);
   if(!flags.arenaSeen){flags.arenaSeen=1;saveGame();await say('ARENA! Os monstrinhos selvagens andam pelo caminho em volta do tabuleiro. Não deixe eles chegarem ao portão!');await say('Toque em CHAMAR MONSTRINHO e junte 2 IGUAIS com as MESMAS estrelas para virar um mais forte. Embaixo, gaste mana para deixar cada tipo mais forte.');}
-  await say(`FASE ${STG.i+1}: aguente ${AR.goal} ondas. CHEFE a cada 10 ondas e na última!`);
+  await say(`FASE ${STG.endless?45+STG.endless:STG.i+1}: aguente ${AR.goal} ondas. CHEFE a cada 10 ondas e na última!`);
   await new Promise(r=>{AR.done=r;});
   await fadeTo(1);document.body.classList.remove('nopad');worldScreen();G.mode='world';AR=null;saveGame();await fadeTo(0);}
 function arStgEnd(why){const A=AR;A.over=true;const win=why==='win',stars=win?Math.max(1,A.lives):0;try{if(STG&&STG.i!=null&&!STG.miss){const ups=[];/* ARNIVEL18NOV: o XP da Arena vai pros monstrinhos que JOGARAM (o time da Arena), não pros 3 primeiros da equipe */let tm=[];try{const seen=new Set();for(const sp of (typeof arDeck==='function'?arDeck():[])){const m=arSpMon(sp);if(m&&!seen.has(m)){seen.add(m);tm.push(m);}}}catch(_){}if(!tm.length)tm=party.slice(0,3);
@@ -11220,7 +11220,7 @@ function arRender2(){const A=AR;if(A.lobby){A.t++;if(A.lobby==='dg')arDgDraw(A);
   if(ARSKIN==='areia'){arTopAreia(A,G2);arBottomAreia(A,G2,t);}else{
   /* topo */
   rrect(3,4,30,16,5,'#16242a',false);rrect(3.5,4,29,15,5,'#3a6ad8',false);T('SAIR',18,8,6,'center',C.white,26,C.ink);
-  if(!A.mp)T('ARENA',W/2,3,8,'center',C.white,70,C.ink);if(!A.mp)T(A.goal?`Fase ${A.stgI+1}`:A.mp?'':`recorde: onda ${A.best}`,W/2,14,5,'center','#d8f4ee');
+  if(!A.mp)T('ARENA',W/2,3,8,'center',C.white,70,C.ink);if(!A.mp)T(A.goal?`Fase ${(STG&&STG.endless?45+STG.endless:A.stgI+1)}`:A.mp?'':`recorde: onda ${A.best}`,W/2,14,5,'center','#d8f4ee');
   for(let k=0;k<3;k++)T(k<A.lives?'❤':'♡',W-29+k*9,6,7,'center',k<A.lives?'#ff5068':'#6a8088',0,C.ink);
   if(arCoop(A)){arStrip(A,G2,2);}else if(A.mp){arStrip(A,G2,G2.ty-27);}else{arStrip(A,G2,24);arBanner(A,G2,Math.max(46,Math.min(G2.ty-34,(24+19+G2.ty-12)/2-7)));}
   /* barra de baixo */
@@ -18943,6 +18943,7 @@ try{const _hp=honraPrice;honraPrice=function(sp){let p=_hp(sp);try{const r=arRar
 
 /* R266 (Felipe: 'Coloca uma música aqui. A mesma da horda'): a Arena toca a música da Horda. */
 try{if(MFILE&&MFILE.surv&&!MFILE.arena)MFILE.arena=MFILE.surv;}catch(e){}
+/* MUSPT03DEZ (Felipe 03/dez: '+2 músicas em português pra cada estilo' e 'cria uma música pro Arena'): 2 refrões de chefe em português na Muralha, Horda e Torres (Suno, entram no rodízio) e música própria da Arena (2, sorteia 1 por sessão; antes usava a da Horda) */try{MBOSS.wall.push('blobs/4989cb87e4608ff039bd55c0fc68b0bf.mp4','blobs/65fee713da9479262363415564f07ab3.mp4');MBOSS.surv.push('blobs/d8da78d8dd4950fe4e75b18808668de1.mp4','blobs/dff99059e316fe7859b3432506dff921.mp4');MBOSS.td.push('blobs/d50f49cd232cc8b2b908faa04983aa92.mp4','blobs/c64958f4e14ef10cfc6a149e60cc08b9.mp4');{const AM=['blobs/c9159b2ac794d3f6b2a8a657f3984436.mp4','blobs/bc4d879caa9860a31c158a8fad107dd9.mp4'];MFILE.arena=AM[Math.random()<.5?0:1];}}catch(e){console.warn('muspt',e);}
 
 /* R264 (Felipe: 'Não precisa voltar pro mapa depois de completar cada jogo. Deixa manter sempre dentro do mesmo mini game'):
    na Arena, ao terminar uma fase das Masmorras (ou a Sem Fim), o jogo não passa mais pelo mapa do Vale: o aviso do prêmio aparece
@@ -18954,7 +18955,7 @@ try{let KEEP=0;
   arenaStage=async function(){if(!STG)return;await fadeTo(1);portraitScreen();document.body.classList.add('nopad');arNew();arDragInit();AR.goal=arStgGoal(STG.i);AR.stgI=STG.i;AR.hpMult=STG.mult*(1+.6*Math.min(1,STG.i/10));AR.pool=arStgPool(STG.bio);
     const bl=(SMMON[STG.bio&&STG.bio.k]||[])[2];if(bl&&SP[bl]&&MONANIM[bl])AR.bossSp=bl;G.mode='arena';await fadeTo(0);
     if(!flags.arenaSeen){flags.arenaSeen=1;saveGame();await say('ARENA! Os monstrinhos selvagens andam pelo caminho em volta do tabuleiro. Não deixe eles chegarem ao portão!');await say('Toque em CHAMAR MONSTRINHO e junte 2 IGUAIS com as MESMAS estrelas para virar um mais forte. Embaixo, gaste mana para deixar cada tipo mais forte.');}
-    await say(`FASE ${STG.i+1}: aguente ${AR.goal} ondas. CHEFE a cada 10 ondas e na última!`);
+    await say(`FASE ${STG.endless?45+STG.endless:STG.i+1}: aguente ${AR.goal} ondas. CHEFE a cada 10 ondas e na última!`);
     await new Promise(r=>{AR.done=r;});if(KEEP){saveGame();return;}await leave();};
   const _solo=arenaSolo;arenaSolo=async function(){if(!KEEP)return _solo.apply(this,arguments);await fadeTo(1);portraitScreen();document.body.classList.add('nopad');arNew();arDragInit();G.mode='arena';await fadeTo(0);
     if(!flags.arenaSeen){flags.arenaSeen=1;saveGame();await say('ARENA! Os monstrinhos selvagens vão andar pelo caminho em volta do tabuleiro. Não deixe eles chegarem ao portão!');await say('Toque em CHAMAR: aparece um dos 5 monstrinhos do seu time. Junte 2 IGUAIS com as MESMAS estrelas para virar um mais forte.');await say('Embaixo, gaste mana para deixar cada tipo mais forte. A cada 10 ondas vem um CHEFE com um poder!');}

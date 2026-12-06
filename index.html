@@ -15118,7 +15118,7 @@ setTimeout(function(){
   const got=()=>{flags.samFitas=flags.samFitas||[];return flags.samFitas;};
   const nextF=()=>FITAS.find(f=>!got().includes(f.id))||FITAS[2];
   const fd={map:'town'};Object.defineProperty(fd,'x',{get:()=>nextF().x,set:()=>{}});Object.defineProperty(fd,'y',{get:()=>nextF().y,set:()=>{}});
-  const M1={id:'samuel_fitas',map:'town',npc:'samuel',need:'ginasio',t:'Samuel e o Treino da Coragem',h:'O Samuel precisa de ajuda no pátio da Vila do Vale',find:fd,fitas:1,
+  const M1={id:'samuel_fitas',map:'town',npc:'samuel',need:'treino1',/* SAMCOMECO05DEZ (Felipe: 'coloca a missão do Samuel logo no começo'): libera logo depois do Primeiro Treino com o Téo */t:'Samuel e o Treino da Coragem',h:'O Samuel precisa de ajuda no pátio da Vila do Vale',find:fd,fitas:1,
     pre:['Samuel: Eu tinha preparado tudo... Aí o vento espalhou minhas três fitas! Acho que hoje não vai dar certo.','@: Vamos encontrar as fitas. Depois a gente tenta de novo.','Samuel: Obrigado! São três fitas azuis. Vi uma no banco e outra perto do portão.'],
     found:'Você achou as três fitas azuis! Leve de volta pro Samuel.',
     preDone:async()=>{await say('Samuel: Eu estava com tanta pressa de acertar que nem pensei em pedir ajuda.');await say('@: A gente pode errar e tentar de novo.');await say('Samuel: Então vamos fazer juntos: respirar, firmar os pés e agradecer.');

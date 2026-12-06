@@ -9455,7 +9455,7 @@ function STGM(mode){return STG&&STG.mode===mode?STG.mult:1;}
 function endlOpen(key){try{if(!['wall','td','surv','arena'].includes(key))return false;return stgState(key).stars.every(x=>x>0);}catch(e){return false;}}
 function endlSt(key){flags.endl=flags.endl||{};return flags.endl[key]=flags.endl[key]||{n:1,best:0};}
 function endlK(n){return 1.2*Math.pow(1.06,Math.max(0,n-1));}
-async function endlPlay(key){const E=endlSt(key),n=E.n,i=STGT-5+((n-1)%5)/* repete as 5 últimas fases do Mundo 3 (a 5ª é chefe) */,bio=key==='wall'?m4Bio(STGT+(n-1)%15):BIOMES[Math.floor(i/3)%BIOMES.length]/* SEMFIMARTE03DEZ (report 'essa fase tá sem arte'): Torres e Horda usam os cenários delas, não os da Muralha */,en=window.CVLANG==='en';
+async function endlPlay(key){const E=endlSt(key),n=E.n,i=STGT-5+((n-1)%5)/* repete as 5 últimas fases do Mundo 3 (a 5ª é chefe) */,bio=['wall','td','surv'].includes(key)?m4Bio(STGT+(n-1)%15):BIOMES[Math.floor(i/3)%BIOMES.length]/* SEMFIMARTE03DEZ (report 'essa fase tá sem arte'): Torres e Horda usam os cenários delas, não os da Muralha */,en=window.CVLANG==='en';
   await say(en?`ENDLESS CHALLENGE · STAGE ${45+n}! Every stage gets a little stronger. Your record: ${E.best?'stage '+(45+E.best):'none yet'}.`:`DESAFIO SEM FIM · FASE ${45+n}! Cada fase fica um pouco mais forte. Seu recorde: ${E.best?'fase '+(45+E.best):'nenhum ainda'}.`);
   await bioTipShow(key,bio);STG={mode:key,i,bio,mult:(.85+Math.min(i,15)*.1+Math.max(0,i-15)*.06)*(key==='arena'?endlK(n):1),endless:n};STGRES=null;
   try{await ({wall:wallMode,td:towerMode,surv:survMode,arena:arenaStage})[key]();}finally{STG=null;}
@@ -9492,7 +9492,7 @@ function stgArr(key){flags.stg=flags.stg||{};if(!Array.isArray(flags.stg[key]))f
 function stgState(key){if(key==='exp'){const mx=flags.expMax||1;return{stars:Array.from({length:STGT},(_,i)=>i<mx-1?3:0),next:Math.min(STGT-1,mx-1)};}
   const A=stgArr(key);let next=0;while(next<STGT&&(A[next]||0)>0)next++;return{stars:Array.from({length:STGT},(_,i)=>A[i]||0),next:Math.min(STGT-1,next)};}
 function stgPage(key,w){const S=w===3?m4SA(key,stgState(key)):stgState(key),off=w*STGN;return{stars:S.stars.slice(off,off+STGN),next:Math.max(0,Math.min(STGN-1,S.next-off)),all:S};}
-function stgWOpen(key,w){if(!w)return true;if(w===3)return key==='wall'&&endlOpen(key);const S=stgState(key);return key==='exp'?(flags.expMax||1)>w*STGN:S.stars.slice((w-1)*STGN,w*STGN).every(x=>x>0);}
+function stgWOpen(key,w){if(!w)return true;if(w===3)return ['wall','td','surv'].includes(key)&&endlOpen(key);const S=stgState(key);return key==='exp'?(flags.expMax||1)>w*STGN:S.stars.slice((w-1)*STGN,w*STGN).every(x=>x>0);}
 function stgW2(key){return stgWOpen(key,1);}
 /* FASE4A6_18NOV (Felipe aprovou): horda dura de 4 a 6 minutos; o que passaria disso vira mais inimigos (SV.dens) */
 function svObj(i){const o=svObjRaw(i);return o[0]==='survive'&&o[1]>360?['survive',360]:o;}
@@ -9591,12 +9591,12 @@ function drawCardShop(u){const st=u.cfg.cshop;st.t++;const t=st.t,L=wcuList().sl
       const done=st.tab===0?lv>=mx:has;if(!done){const cost=st.tab===0?WCU_COST[c.r][lv]+' 🎟':WCS_COST[c.r]+' 🏅',bw=96,bx=W/2-bw/2,by=bot+PH-24,pl=1+Math.sin(t/7)*.03;b.save();b.translate(W/2,by+9);b.scale(pl,pl);const BI=asImg('ui_bt_verde');if(BI)nineBt(BI,-bw/2,-10,bw,20);else rrect(-bw/2,-10,bw,20,8,'#2f9f4c');b.restore();T((st.tab===0?'MELHORAR · ':'COMPRAR · ')+cost,W/2,by+5.4,7,'center',C.white,bw-12,C.ink);u.rects.push({x:bx,y:by-2,w:bw,h:22,i:2000});}}}
   if(st.msg){st.msg.t++;const a=st.msg.t<90?1:Math.max(0,1-(st.msg.t-90)/20);if(a<=0)st.msg=null;else{b.globalAlpha=a;rrect(14,bot-24,W-28,18,8,st.msg.bad?'#c23b3b':'#2f9f4c',false);T(st.msg.s,W/2,bot-19.5,7,'center',C.white,W-36,C.ink);b.globalAlpha=1;}}}
 async function stageMap(key){const st={key,sel:null,t:0};try{await endlNotice(key);}catch(e){}
-  if(st.world==null){const nx=stgState(key).next;st.world=Math.min(STGW-1,Math.floor(nx/STGN));while(st.world>0&&!stgWOpen(key,st.world))st.world--;if(key==='wall'&&endlOpen(key))st.world=3;}
+  if(st.world==null){const nx=stgState(key).next;st.world=Math.min(STGW-1,Math.floor(nx/STGN));while(st.world>0&&!stgWOpen(key,st.world))st.world--;if(['wall','td','surv'].includes(key)&&endlOpen(key))st.world=3;}
   while(true){const S2=stgPage(key,st.world);if(st.sel==null)st.sel=S2.next;
     window.__SMAPBG=st;const j=await choose(['x'],{smap:st});
-    if(key==='wall'&&j>=2000+STGT&&j<2000+STGT+15){const g=j-2000,n4=g-STGT+1,E4=endlSt(key);if(!endlOpen(key)||n4>E4.n){tone([300,240],.06,'square',.03);st.lockT={g,t:0};continue;}st.world=3;st.sel=g%STGN;tone(880,.04);continue;}
+    if(['wall','td','surv'].includes(key)&&j>=2000+STGT&&j<2000+STGT+15){const g=j-2000,n4=g-STGT+1,E4=endlSt(key);if(!endlOpen(key)||n4>(E4.n-1)%15+1){tone([300,240],.06,'square',.03);st.lockT={g,t:0};continue;}st.world=3;st.sel=g%STGN;tone(880,.04);continue;}
     if(j>=2000&&j<2000+STGT){const g=j-2000,w=Math.floor(g/STGN),SA=stgState(key);if(g>SA.next||!stgWOpen(key,w)){tone([300,240],.06,'square',.03);st.lockT={g,t:0};continue;}st.world=w;st.sel=g%STGN;tone(880,.04);continue;}
-    if(j>=900&&j<900+STGW+(key==='wall'?1:0)){const w=j-900;st.goW=w;if(w===st.world)continue;if(!stgWOpen(key,w)){tone([300,240],.06,'square',.03);await say(`O MUNDO ${w+1} abre quando você vencer as 15 fases do Mundo ${w}!`);continue;}st.world=w;st.sel=null;tone([660,880],.05);continue;}
+    if(j>=900&&j<900+STGW+(['wall','td','surv'].includes(key)?1:0)){const w=j-900;st.goW=w;if(w===st.world)continue;if(!stgWOpen(key,w)){tone([300,240],.06,'square',.03);await say(`O MUNDO ${w+1} abre quando você vencer as 15 fases do Mundo ${w}!`);continue;}st.world=w;st.sel=null;tone([660,880],.05);continue;}
     if(j<0||j===99)return;
     if(j===96){st.info=!st.info;tone(660,.03);continue;}if(j===95){try{window.cvSetLang(window.CVLANG==='en'?'pt':'en');}catch(e){}continue;}
     if(j>=0&&j<STGN){if(j>S2.next){tone([300,240],.06,'square',.03);st.lockT={i:j,t:0};continue;}st.sel=j;tone(880,.04);continue;}
@@ -9604,7 +9604,7 @@ async function stageMap(key){const st={key,sel:null,t:0};try{await endlNotice(ke
     if(j===98){const ch={wall:wallMode,td:towerMode,surv:survMode,exp:async()=>{await fadeTo(1);await expedition();await wait(1);}}[key];await chapterMenu(key,ch);continue;}
     if(j===97&&key==='arena'){await say('Na ARENA, você escolhe os 5 monstrinhos do seu DECK no menu da Arena. Capture mais monstrinhos para ter mais opções!');continue;}
     if(j===97){if(key==='surv')await svMetaShop();else if(key==='wall')await wallCardShop();else await shopMenu(MODEUPS[key]);continue;}
-    if(j===100&&key==='wall'&&st.world===3){await endlLoop(key);st.sel=Math.min(STGN-1,endlSt(key).n-1);continue;}
+    if(j===100&&['wall','td','surv'].includes(key)&&st.world===3){await endlLoop(key);st.sel=(endlSt(key).n-1)%15;continue;}
     if(j===100){if(st.world===STGW-1&&st.sel===STGN-1&&endlOpen(key)&&await endlAsk(key))continue;await stgLaunch(key,st.world*STGN+st.sel);try{await endlNotice(key);}catch(e){}const S3=stgPage(key,st.world);if(S3.next>st.sel)st.sel=S3.next;for(let w=1;w<STGW;w++)if(st.world===w-1&&stgWOpen(key,w)&&st.sel===STGN-1&&!flags['w'+(w+1)+'ok_'+key]){flags['w'+(w+1)+'ok_'+key]=1;saveGame();await say(`MUNDO ${w+1} liberado! Toque em MUNDO ${w+1} lá em cima: cenários novos e inimigos bem mais fortes.`);}/* JOGARDIRETO19NOV (Felipe 19/nov: 'para voltar para começar uma nova partida… para que a pessoa fique jogando direto'): no fim da partida pergunta PRÓXIMA FASE (venceu) ou JOGAR DE NOVO (perdeu), sem passar pelo mapa; 'MAPA DE FASES' volta pro mapa */for(let rep=0;rep<99&&window.__ULTRES&&window.__ULTRES.key===key;rep++){const U=window.__ULTRES;window.__ULTRES=null;const en=window.CVLANG==='en',g1=U.i+1,prox=U.win&&g1<STGT&&g1<=stgState(key).next&&stgWOpen(key,Math.floor(g1/STGN));const k2=await choose([prox?(en?'NEXT STAGE':'PRÓXIMA FASE'):(en?'PLAY AGAIN':'JOGAR DE NOVO'),en?'STAGE MAP':'MAPA DE FASES'],{noCancel:true,cadAsk:{q:U.win?(en?'You won! Play the next stage?':'Você venceu! Jogar a próxima fase?'):(en?'Want to try again?':'Quer tentar de novo?'),nf:1,cols:['#1f7a3a','#6a6488']}});if(k2!==0)break;const g=prox?g1:U.i;st.world=Math.floor(g/STGN);st.sel=g%STGN;await stgLaunch(key,g);const S4=stgPage(key,st.world);if(U.win&&S4.next>st.sel&&S4.next<STGN)st.sel=S4.next;}window.__ULTRES=null;/* SAIMAPA13NOV → FICANOJOGO19NOV (Felipe, report 18-19/nov: 'toda vez que termino o jogo da muralha ele volta pro mapa inicial… não quero isso'): depois da partida volta pro mapa de FASES do mesmo jogo, com a próxima fase marcada; sai pro Vale só pelo X */continue;}}}
 {const _sm=stageMap;stageMap=async function(key){const pv=window.__SMAPBG;try{return await _sm.apply(this,arguments);}finally{window.__SMAPBG=pv||null;}};}
 async function stgLaunch(key,i){flags.emJogo={k:'stg',key,i,t:Date.now()};saveGame();try{return await stgLaunch0(key,i);}finally{delete flags.emJogo;try{__fotoApagar();}catch(e){}try{saveGame();}catch(e){}}}
@@ -18129,8 +18129,9 @@ MMRIMG.push('assets/mapa_muralha/regioes/r10.webp','assets/mapa_muralha/regioes/
 const M4BIO=['pantano','ruinas','castelo'];function m4Bio(g){return BIOMES.find(q=>q.k===M4BIO[Math.min(2,Math.floor((g-STGT)/5))])||murBioI(g);}
 /* FASESEGUIDAS04DEZ (Felipe: 'os mapas vão de 1 a 15 e resetam; tem que ir continuando: 45, 50, 100'): número da fase é contínuo (Mundo 2 = 16 a 30, Mundo 3 = 31 a 45) e o Mundo 4 vira 'página' do Sem fim: 46-60, depois Mundo 5 = 61-75, Mundo 6 = 76-90... */
 function m4Pg(key){try{return Math.max(0,Math.floor((endlSt(key).n-1)/15));}catch(e){return 0;}}
-function m4Off(key){return key==='wall'?m4Pg(key)*15:0;}
-function m4SA(key,SA){/* estrelas e próxima fase do Mundo 4+ a partir do Desafio sem fim */if(key!=='wall')return SA;const E=endlSt(key),p=m4Pg(key)*15,st=SA.stars.slice();for(let n=1;n<=15;n++)st[STGT+n-1]=p+n<E.n?3:0;return{stars:st,next:endlOpen(key)?STGT+((E.n-1)%15):SA.next};}
+const M4K=['wall','td','surv'];/* MUNDO4TODOS05DEZ (Felipe: 'mundo 4 pra todos'): Torres e Horda também ganham o Mundo 4+ (mesmo Desafio sem fim) */
+function m4Off(key){return M4K.includes(key)?m4Pg(key)*15:0;}
+function m4SA(key,SA){/* estrelas e próxima fase do Mundo 4+ a partir do Desafio sem fim */if(!M4K.includes(key))return SA;const E=endlSt(key),p=m4Pg(key)*15,st=SA.stars.slice();for(let n=1;n<=15;n++)st[STGT+n-1]=p+n<E.n?3:0;return{stars:st,next:endlOpen(key)?STGT+((E.n-1)%15):SA.next};}
 function mmRegOk(){return MMRIMG.length>=9;}
 {const _old=murMapScroll0;murMapScroll0=function(u,st,t,top,bot){if(!mmRegOk())return _old(u,st,t,top,bot);
   const key='wall';const SA=stgState(key),VH=bot-top,k=W/887,SH=1774*k,GAP=40,NS=Math.ceil(STGT/5),TOT=NS*SH+(STGW-1)*GAP,maxS=Math.max(0,TOT-VH);
@@ -18215,7 +18216,7 @@ function drawStageMapAtlas(u){const st=u.cfg.smap;st.t++;const t=st.t,key=st.key
   im('voltar',[725,5,68,68]);u.rects.push({x:715*s,y:0,w:85*s,h:80*s,i:99});
   im('idioma',[805,4,68,68]);u.rects.push({x:800*s,y:0,w:87*s,h:80*s,i:95});
   /* bandeiras dos mundos */
-  [[0,105,126,75],[0,180,126,75],[0,250,126,75]].concat(key==='wall'?[[0,320,126,75]]:[]).forEach((r,k)=>{const on=WD===k,op=stgWOpen(key,k),rr=on?r:[r[0],r[1],r[2],70];im(on?'mundo_ativo':'mundo_inativo',rr);const q=R(rr);
+  [[0,105,126,75],[0,180,126,75],[0,250,126,75]].concat(M4K.includes(key)?[[0,320,126,75]]:[]).forEach((r,k)=>{const on=WD===k,op=stgWOpen(key,k),rr=on?r:[r[0],r[1],r[2],70];im(on?'mundo_ativo':'mundo_inativo',rr);const q=R(rr);
     const iy=op?.16:.03,ih=op?.56:.57;T((window.CVLANG==='en'?'World ':'Mundo ')+(k===3?4+m4Pg(key):k+1),q[0]+q[2]*.55,q[1]+q[3]*(iy+ih/2)-21*s*.55,21*s,'center','#fff8e2',q[2]*.8,'#1a0f08');
     if(!op){const LI=atI('cadeado_mundo');if(LI){const lw=q[2]*.2,lh=q[3]*.42;b.drawImage(LI,q[0]+q[2]*.44,q[1]+q[3]*(1-.13)-lh,lw,lh);}}
     u.rects.push({x:q[0],y:q[1],w:q[2],h:q[3],i:900+k});});

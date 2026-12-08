@@ -2069,7 +2069,7 @@ addEventListener('pointerdown',()=>{try{/* VOZPEND (04/nov, Lia: 'o áudio entro
   const dest=()=>{if(NAR.st||!NAR.on())return;try{if(NAR.curT){const t=NAR.curT;NAR.curT='';narFala(t,NAR.curQ);}else{const u=new SpeechSynthesisUtterance('.');u.volume=.01;u.lang='pt-BR';u.onstart=()=>{NAR.st=1;};NAR.u=u;speechSynthesis.speak(u);}}catch(e){}};
   setTimeout(()=>{try{const n=(speechSynthesis.getVoices()||[]).length;window.__EV&&__EV('narração vozes '+n+(NAR.voz?' '+NAR.voz.name:''));}catch(e){}},4000);
   addEventListener('pointerdown',dest,{capture:true});addEventListener('touchend',dest,{capture:true});
-  setInterval(()=>{try{if(!NAR.on()){if(NAR.last||NAR.lastDom){NAR.last=null;NAR.lastDom='';narPara();}return;}
+  setInterval(()=>{try{/* NARRAVOLTA07DEZ (Felipe: 'criei jogo novo e nenhuma narração começou'): este vigia das falas também esperava o NAR.on() (voz robô, desligada desde 21/nov), então nenhuma fala da história chegava até as vozes gravadas. Agora vale só o botão de narração dos Ajustes. */if(typeof flags!=='undefined'&&flags&&flags.narraOff){if(NAR.last||NAR.lastDom){NAR.last=null;NAR.lastDom='';narPara();}return;}
     /* páginas em HTML (Capítulo 1, Histórias novas) */
     let el=null;for(const q of ['#cv-chapter .c1-dialogue','.nv-dialogue','#tutL .bl .ms','#cv-novas .nv-feedback']){/* NARRA2: também lê os balões do tutorial e as respostas dos desafios */const e=document.querySelector(q);if(e&&e.offsetParent!==null){el=e;break;}}
     if(el){const c=el.cloneNode(true);const nm=c.querySelector('strong,h2');const quem=nm?nm.textContent:'';c.querySelectorAll('strong,h2,button').forEach(x=>x.remove());const t=c.textContent.trim();

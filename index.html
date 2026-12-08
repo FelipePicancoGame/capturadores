@@ -2071,7 +2071,7 @@ addEventListener('pointerdown',()=>{try{/* VOZPEND (04/nov, Lia: 'o áudio entro
   addEventListener('pointerdown',dest,{capture:true});addEventListener('touchend',dest,{capture:true});
   setInterval(()=>{try{/* NARRAVOLTA07DEZ (Felipe: 'criei jogo novo e nenhuma narração começou'): este vigia das falas também esperava o NAR.on() (voz robô, desligada desde 21/nov), então nenhuma fala da história chegava até as vozes gravadas. Agora vale só o botão de narração dos Ajustes. */if(typeof flags!=='undefined'&&flags&&flags.narraOff){if(NAR.last||NAR.lastDom){NAR.last=null;NAR.lastDom='';narPara();}return;}
     /* páginas em HTML (Capítulo 1, Histórias novas) */
-    let el=null;for(const q of ['#cv-chapter .c1-dialogue','.nv-dialogue','#tutL .bl .ms','#cv-novas .nv-feedback']){/* NARRA2: também lê os balões do tutorial e as respostas dos desafios */const e=document.querySelector(q);if(e&&e.offsetParent!==null){el=e;break;}}
+    let el=null;for(const q of ['#cv-chapter .c1-pickhead p'/* NARRAESCOLHA07DEZ (report 660: 'tem uma fala que está sem áudio' na escolha do parceiro) */,'#cv-chapter .c1-dialogue','.nv-dialogue','#tutL .bl .ms','#cv-novas .nv-feedback']){/* NARRA2: também lê os balões do tutorial e as respostas dos desafios */const e=document.querySelector(q);if(e&&e.offsetParent!==null){el=e;break;}}
     if(el){const c=el.cloneNode(true);const nm=c.querySelector('strong,h2');const quem=nm?nm.textContent:'';c.querySelectorAll('strong,h2,button').forEach(x=>x.remove());const t=c.textContent.trim();
       if(t&&t!==NAR.lastDom){NAR.lastDom=t;NAR.last=null;narFala(t,quem);}return;}
     if(NAR.lastDom){NAR.lastDom='';narPara();}
@@ -3819,7 +3819,7 @@ async function chooseAct2(i){
     return {type:'switch',i:k};}
   return {type:'run'};}
 async function battle(foes,tr){
-  if(tr&&foes.length){const L=teamAvg();foes.forEach((m,i)=>{const want=Math.max(2,i===foes.length-1?L+1:L-1);if(m.lv<want){m.lv=want;m.xp=want**3;m.hp=stats(m).hp;for(const [l,id] of SP[m.sp].learn)if(l<=want&&!m.moves.includes(id)){if(m.moves.length>=4)m.moves.shift();m.moves.push(id);}}});}
+  if(tr&&foes.length&&!tr.easy){const L=teamAvg();foes.forEach((m,i)=>{const want=Math.max(2,i===foes.length-1?L+1:L-1);if(m.lv<want){m.lv=want;m.xp=want**3;m.hp=stats(m).hp;for(const [l,id] of SP[m.sp].learn)if(l<=want&&!m.moves.includes(id)){if(m.moves.length>=4)m.moves.shift();m.moves.push(id);}}});}
   B={foes,ei:0,pi:Math.max(0,party.findIndex(m=>m.hp>0)),tr,zone:G.map,bg:G.map==='gym'?'gym':'field',stage:{p:0,e:0},hideE:false,hideP:true,ball:null,blinkE:0,blinkP:0,eX:0,pX:0,eOff:0,pOff:0};
   foes.forEach(m=>m.dhp=m.hp);party.forEach(m=>m.dhp=m.hp);flags.seen=flags.seen||{};foes.forEach(m=>flags.seen[m.sp]=1);
   B.showMe=true;B.meX=0;B.trX=0;if(tr){B.showTr=true;B.hideE=true;}B.wx=WXOUT.has(G.map)?curWx():'sol';
@@ -14935,7 +14935,7 @@ function rivalTeam(k){const c=rivalSp(),ev=s2=>(EVO[s2]?EVO[s2][0]:s2);if(k===1)
 const MISS=[
  {id:'treino1',map:'town',npc:'teo',main:1,t:'Primeiro Treino',h:'O Téo está te esperando na porta da sua casa',
   pre:['Téo: Oi! Você achou um monstrinho lá na floresta? Que demais!','Téo: Meu monstrinho é um passarinho chamado Pipiu. Treina com a gente? Assim você aprende a batalhar!','Téo: Dica: escolha o golpe, e se o seu monstrinho ficar fraco, use uma POÇÃO na Mochila.'],
-  run:async()=>await battle([mk('pipiu',3)],{name:'Téo',look:'teo',after:'Téo: Uau! Você leva jeito! Toma, pra sua aventura.'})==='win',
+  run:async()=>await battle([mk('pipiu',3)],{name:'Téo',look:'teo',easy:1/* TEOFACIL07DEZ (report 661: 'quase impossível ganhar essa primeira batalha'): o treino do Téo não sobe o Pipiu pro nível do time (ficava nível 6 contra o seu nível 5); fica nível 3 */,after:'Téo: Uau! Você leva jeito! Toma, pra sua aventura.'})==='win',
   done:['Téo: O Guarda Bento tava procurando alguém corajoso. Fala com ele!'],rw:{coins:30,items:{potion:1}}},
  {id:'rival1',map:'route2',npc:'davi',main:1,need:'bike_roubada',t:'O Rival',h:'Um garoto metido está te esperando na Rota 2',
   pre:['Davi: Então é você que anda salvando a vila? Eu sou o Davi.','Davi: Também ganhei monstrinhos e treinei bastante. Vou ser o melhor treinador do Vale. Vamos ver quem é mais forte!'],

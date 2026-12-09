@@ -13674,7 +13674,7 @@ function vincPar(){try{const st=flags.starter,F=VFAM[st];if(!F)return null;const
 function vincArt(ep,P){if(!P)return null;if(ep.n<=2&&P.sp!==P.ini)return null;return ep.v[P.sp]?'assets/vinc/'+ep.v[P.sp]:null;}
 function vincPlay(ep,replay){return new Promise(res=>{const P=vincPar(),EN=window.CVLANG==='en',girl=(()=>{try{return flags.hero==='menina';}catch(e){return false;}})();
   const tt=s=>{try{return window.tr?window.tr(s):s;}catch(e){return s;}},nome=(()=>{try{return flags.nome||'';}catch(e){return '';}})();
-  const art=girl?null:vincArt(ep,P),pn=P?(()=>{try{return nm(P.m);}catch(e){return SP[P.sp]?SP[P.sp].name:P.sp;}})():'';
+  const art=(girl?null:vincArt(ep,P))||(P&&P.sp?'assets/cartas/'+P.sp+'.webp':null)/* VINCMENINA08DEZ (Felipe: 'tela preta pq?'): as cenas das Histórias do Vale só têm desenho com o menino; com a menina (ou sem desenho) mostra a arte do parceiro em vez da tela preta */,pn=P?(()=>{try{return nm(P.m);}catch(e){return SP[P.sp]?SP[P.sp].name:P.sp;}})():'';
   const el=document.createElement('div');el.id='vincBox';
   el.innerHTML=`<style>#vincBox{position:fixed;inset:0;z-index:99980;background:#120c08;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-family:'Fredoka','Lilita One',system-ui,sans-serif;user-select:none;-webkit-user-select:none;animation:vbIn .5s ease}
 @keyframes vbIn{from{opacity:0}to{opacity:1}}

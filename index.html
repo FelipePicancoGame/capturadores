@@ -15576,8 +15576,8 @@ window.__GM=function(){try{return G.mode;}catch(_){return '';}};
   try{window.__ERR=ERR;addEventListener('unhandledrejection',e=>{try{const r=e&&e.reason;ERR.push('promessa: '+String(r&&r.message||r).slice(0,140));if(ERR.length>6)ERR.shift();}catch(_){}});
     if(prev&&!prev.limpo&&prev.seg>=10&&!(prev.build&&prev.build!==BUILD)){const P=prev;window.__QUEDA='QUEDA ANTERIOR '+P.quando+' · '+P.seg+'s · modo '+P.modo+' · fps '+P.fps+' · quadros '+P.quadrosMB+'MB/'+P.quadrosN+' · imagens '+P.imagensMB+'MB · heap '+P.heapMB+'MB · tela '+P.tela+' · erros: '+(P.erros||'nenhum')+' · eventos: '+String(P.eventos||'').slice(-300);}}catch(_){}
   let DB=null;(async()=>{try{const db=await __CLUSE('db');window.__DIAGDB=db?'sim':'nao';if(!db)return;DB=db;if(prev&&!prev.limpo){const nova=prev.build&&prev.build!==BUILD;await db.doc((nova?'diag_novaversao/':'diag_quedas/')+prev.sid).set({...prev,registradoEm:new Date().toISOString(),tipo:nova?'RECARREGOU: saiu versão nova do jogo':'QUEDA: a página fechou sem sair normalmente'});}}catch(_){}})();
-  addEventListener('pagehide',()=>{try{const s=snap();s.limpo=true;localStorage.setItem('cv_diag',JSON.stringify(s));}catch(_){}});
-  let busy=false;setInterval(()=>{try{const s=snap();s.limpo=false;try{localStorage.setItem('cv_diag',JSON.stringify(s));}catch(_){}if(DB&&!busy){busy=true;DB.doc('diag/'+SID).set(s).catch(()=>0).then(()=>{busy=false;});}}catch(_){}},2000);
+  addEventListener('pagehide',()=>{try{const s=snap();s.limpo=true;localStorage.setItem('cv_diag',JSON.stringify(s));}catch(_){}});document.addEventListener('visibilitychange',()=>{try{if(document.hidden){const s=snap();s.limpo=true;localStorage.setItem('cv_diag',JSON.stringify(s));}}catch(_){}});
+  let busy=false;setInterval(()=>{try{const s=snap();s.limpo=!!document.hidden/* QUEDAFUNDO10DEZ: app em segundo plano (câmera, outro app) que o iPhone fecha não conta como queda */;try{localStorage.setItem('cv_diag',JSON.stringify(s));}catch(_){}if(DB&&!busy){busy=true;DB.doc('diag/'+SID).set(s).catch(()=>0).then(()=>{busy=false;});}}catch(_){}},2000);
   window.__DIAG=snap;
 }catch(e){}})();
 

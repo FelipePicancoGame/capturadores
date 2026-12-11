@@ -15710,6 +15710,8 @@ function rpPend(){try{return JSON.parse(localStorage.getItem(RPQ)||'[]')||[];}ca
 function rpSavePend(L){try{localStorage.setItem(RPQ,JSON.stringify(L.slice(-5)));}catch(e){try{localStorage.setItem(RPQ,JSON.stringify(L.slice(-1).map(r=>Object.assign({},r,{print:''}))));}catch(_){}}}
 async function rpRetry(){const L=rpPend();if(!L.length)return;const keep=[];for(const r of L){if(!(await rpSend(r)))keep.push(r);}rpSavePend(keep);}
 setTimeout(rpRetry,15000);setInterval(rpRetry,5*60e3);
+/* QUEDAAUTO10DEZ (Felipe vai testar a dupla: 'se cair, abre alguma forma de visualizar'): quando o jogo abre depois de uma queda, manda sozinho um report 'QUEDA AUTOMÁTICA' pra planilha (aba Reports), com os últimos eventos (inclusive os da dupla) */
+setTimeout(async()=>{try{const q=window.__QUEDA;if(!q)return;const k='cv_queda_env';if(localStorage.getItem(k)===q.slice(0,60))return;localStorage.setItem(k,q.slice(0,60));const r=Object.assign({id:'queda'+Date.now().toString(36),at:new Date().toISOString(),texto:'⚠️ QUEDA AUTOMÁTICA: o jogo fechou sozinho na última vez (report enviado pelo próprio jogo)',tela_jogo:'',print:''},rpCtx());const ok=await rpSend(r);if(!ok){const L=rpPend();L.push(r);rpSavePend(L);}}catch(e){}},12000);
 const css=document.createElement('style');css.textContent=`
 #rpBtn{position:fixed;left:max(4px,env(safe-area-inset-left,0px));top:42%;z-index:10060;width:34px;height:34px;border-radius:50%;border:2px solid #154c5e;background:#fffaf0;box-shadow:0 2px 0 rgba(0,0,0,.35);font-size:17px;line-height:28px;text-align:center;padding:0;opacity:.82;cursor:pointer;touch-action:manipulation}
 #rpBtn:active{transform:scale(.92)}
@@ -16321,9 +16323,9 @@ function duoPeer(){return {local:false,peer:true,async join(nome){
     if(m.t==='__p'){const novo=!peers[m.from];peers[m.from]={peer:m.from,isMe:false,sameTab:false,presence:m.d||{},visto:Date.now()};if(novo){avisar([peers[m.from]],[]);send(c,{t:'__p',d:pres,from:me});}else avisar([],[]);if(eHub)bcast(m,c);return;}
     if(m.t==='__x'){tira(m.from);if(eHub)bcast(m,c);return;}
     if(eHub)bcast(m,c);(ouv[m.t]||[]).forEach(f=>{try{f({topic:m.t,data:m.d,peer:m.from,isMe:false,sameTab:false});}catch(e){console.error(e);}});};
-  const liga=c=>{c.on('open',()=>{conns.set(c.peer,c);ligado=true;send(c,{t:'__p',d:pres,from:me});});c.on('data',m=>recebe(c,m));
+  const liga=c=>{try{window.__EV&&__EV('dupla: conectando com '+String(c.peer||'').slice(-6));}catch(_){}c.on('open',()=>{conns.set(c.peer,c);ligado=true;send(c,{t:'__p',d:pres,from:me});});c.on('data',m=>recebe(c,m));
     const fecha=()=>{if(conns.get(c.peer)===c){conns.delete(c.peer);}for(const k in peers)if(k===c.peer||(eHub&&peers[k].via===c.peer))tira(k);if(!eHub){for(const k in peers)tira(k);ligado=false;if(vivo)setTimeout(religa,1500);}};
-    c.on('close',fecha);c.on('error',fecha);};
+    c.on('close',()=>{try{window.__EV&&__EV('dupla: conexão fechou');}catch(_){}});c.on('error',e=>{try{window.__EV&&__EV('dupla: erro '+String(e&&e.type||e&&e.message||e).slice(0,60));}catch(_){}});c.on('close',fecha);c.on('error',fecha);};
   let eHub=false;
   const abre=id=>new Promise(res=>{const p=id?new Peer(id,cfg):new Peer(cfg);let ok=false;p.on('open',i=>{ok=true;res({p,i});});p.on('error',e=>{if(!ok)res({p,err:e});});setTimeout(()=>{if(!ok)res({p,err:{type:'timeout'}});},12000);});
   let r=await abre(hubId);

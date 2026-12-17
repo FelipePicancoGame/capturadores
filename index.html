@@ -8038,10 +8038,10 @@ async function towerMode(){if(!party.length)return;tdSetLayout(STG&&STG.mode==='
     knock:(e,a)=>{if((e.kb=(e.kb||0)+a)>40)return;e.d=Math.max(0,e.d-(e.boss?a*.3:a));const [x,y]=tdPos(e.d);e.x=x;e.y=y;},pull:()=>{},heal:v=>{if(v>=1){TD.lives+=2;tdPop(130,232,'+2 ❤','#7fe88a',9);}},
     rad:e=>e.boss?16:10,dot:(e,d,col)=>{tdConta(BHSRC||e._src,Math.min(Math.max(0,e.hp),d));e.hp-=d;tdPop(e.x,e.y-14,d,col,6.5);if(e.hp<=0&&!e.dead)tdDie(e,'normal');},rx:()=>20+Math.random()*140,ry:()=>40+Math.random()*200,fwd:-Math.PI/2,ultMul:2.4,bounds:[-10,20,190,270],
     waveD:240,waveL:120,aimWave:true,t:()=>TD.t,flash:v=>{TD.flash=Math.max(TD.flash,v);},allies:()=>TD.towers,moveFwd:(e,a)=>{e.d+=a;const [x,y]=tdPos(Math.min(e.d,TDSEG.total));e.x=x;e.y=y;},quakeR:60,allyPop:(a,txt,col)=>tdPop(a.x,a.y-30,txt,col,7)};
-  TD.hero=tdHeroNew();G.mode='td';await fadeTo(0);
+  TD.hero=null/* TORRESSEMHEROI16DEZ (Felipe: 'no jogo de torres tira o hero de ficar andando e equilibra o jogo por causa da retirada dele'): as Torres não têm mais o herói andando na trilha. As funções tdHero* ficam no código, todas param quando TD.hero é null. */;G.mode='td';await fadeTo(0);
   if(!flags.tdSeen){flags.tdSeen=true;await say('Monstrinhos selvagens vão marchar pela trilha até o portão do Vale!');await say('Toque nos pedestais pra colocar seus monstrinhos como torres. Cada um ataca com o próprio poder.');
     await say('Derrotar inimigos dá energia ⚡. Toque numa torre pra melhorar. Cada monstrinho carrega o próprio ESPECIAL: os botões redondos embaixo.');}
-  if(!flags.tdHeroSeen){flags.tdHeroSeen=true;await say('Novidade: VOCÊ é o HERÓI das Torres! Toque na trilha pra correr até lá. O herói segura os inimigos com a espada, sobe de nível e no nível 3 aprende o GIRO HEROICO.');}
+  /* TORRESSEMHEROI16DEZ: aviso 'VOCÊ é o HERÓI das Torres' retirado junto com o herói */
   if(!flags.tdRollSeen){flags.tdRollSeen=true;await say('Novidade: ao lado do portão tem uma PEDRA ROLANTE! Se um inimigo chegar pertinho do portão, ela desce a trilha sozinha esmagando todos os inimigos no caminho. Só funciona 1 vez por partida!');}
   if(!flags.tdAbSeen){flags.tdAbSeen=true;await say('Novidade: lá em cima tem 2 PODERES DO PORTÃO! O METEORO cai onde você tocar e os GUARDAS seguram os inimigos na trilha (os que voam passam por cima).');}
   try{__fotoAplicar('td',TD);}catch(e){}const res=await new Promise(r=>{TD.done=r;});

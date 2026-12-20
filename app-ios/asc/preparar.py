@@ -52,17 +52,20 @@ else:
 T=[];u='/v1/territories?limit=200'
 while u:
     d=req('GET',u) or {'data':[]};T+=[x['id'] for x in d['data']];nx=(d.get('links') or {}).get('next');u=nx.replace(B,'') if nx else None
-av=req('GET',f'/v2/appAvailabilities/{AID}?include=territoryAvailabilities&limit[territoryAvailabilities]=200',quiet=True) or req('GET',f'/v1/apps/{AID}/appAvailabilityV2?include=territoryAvailabilities&limit[territoryAvailabilities]=200',quiet=True)
+av=req('GET',f'/v1/apps/{AID}/appAvailabilityV2',quiet=True)
 if av and av.get('data'):
-    TA=[x for x in av.get('included',[]) if x['type']=='territoryAvailabilities'];n=0
+    TA=[];u=f"/v2/appAvailabilities/{av['data']['id']}/territoryAvailabilities?include=territory&limit=200"
+    while u:
+        d=req('GET',u) or {'data':[]};TA+=d['data'];nx=(d.get('links') or {}).get('next');u=nx.replace(B,'') if nx else None
+    n=0;on=0
     for x in TA:
         tid=((x.get('relationships') or {}).get('territory') or {}).get('data',{}).get('id')
-        if not tid:
-            g=req('GET',f"/v1/territoryAvailabilities/{x['id']}/territory",quiet=True);tid=g and g['data']['id']
+        if not tid:continue
         want=tid not in FORA
         if x['attributes'].get('available')!=want:
             if req('PATCH',f"/v1/territoryAvailabilities/{x['id']}",{'data':{'type':'territoryAvailabilities','id':x['id'],'attributes':{'available':want}}}):n+=1
-    print('4 países: já existia, ajustei',n,'de',len(TA))
+        if want:on+=1
+    print('4 países: já definido,',on,'de',len(TA),'disponíveis; ajustei',n,'| novos países automáticos:',av['data']['attributes'].get('availableInNewTerritories'))
 else:
     inc=[{'type':'territoryAvailabilities','id':'${t'+t+'}','attributes':{'available':t not in FORA},'relationships':{'territory':{'data':{'type':'territories','id':t}}}} for t in T]
     r=req('POST','/v2/appAvailabilities',{'data':{'type':'appAvailabilities','attributes':{'availableInNewTerritories':True},'relationships':{'app':{'data':{'type':'apps','id':AID}},'territoryAvailabilities':{'data':[{'type':'territoryAvailabilities','id':i['id']} for i in inc]}}},'included':inc})

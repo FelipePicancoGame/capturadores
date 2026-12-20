@@ -49,6 +49,6 @@ for pid,typ,price,npt,dpt,nen,den in PRODS:
     pt=[x for x in pp['data'] if x['attributes']['customerPrice']==price]
     if not pt: print('sem preço',full,price);continue
     req('POST','/v1/inAppPurchasePriceSchedules',{'data':{'type':'inAppPurchasePriceSchedules','relationships':{'inAppPurchase':{'data':{'type':'inAppPurchases','id':iid}},'baseTerritory':{'data':{'type':'territories','id':'USA'}},'manualPrices':{'data':[{'type':'inAppPurchasePrices','id':'${p0}'}]}}},'included':[{'type':'inAppPurchasePrices','id':'${p0}','attributes':{'startDate':None},'relationships':{'inAppPurchasePricePoint':{'data':{'type':'inAppPurchasePricePoints','id':pt[0]['id']}}}}]})
-    req('POST','/v1/inAppPurchaseAvailabilities',{'data':{'type':'inAppPurchaseAvailabilities','attributes':{'availableInNewTerritories':True},'relationships':{'inAppPurchase':{'data':{'type':'inAppPurchases','id':iid}},'availableTerritories':{'data':[]}}}})
+    # países: NÃO criar aqui com lista vazia (deixava 0 de 175 = fora da venda). Rodar depois o app-compras-paises (compras_paises.py).
     print('ok',full,price)
-print('FIM')
+print("FIM — agora rode o app-compras-paises para pôr as compras à venda nos países")

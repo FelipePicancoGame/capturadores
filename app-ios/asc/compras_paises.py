@@ -14,9 +14,8 @@ def req(m,u,body=None,quiet=False):
         return None
     return r.json() if r.text else {}
 def conta(iid):
-    d=req('GET',f'/v2/inAppPurchases/{iid}/inAppPurchaseAvailability?include=availableTerritories&limit[availableTerritories]=200',quiet=True)
-    if not d: return None
-    return len([x for x in d.get('included',[]) if x['type']=='territories'])
+    d=req('GET',f'/v1/inAppPurchaseAvailabilities/{iid}/availableTerritories?limit=200')
+    return None if d is None else len(d.get('data',[]))
 app=req('GET',f'/v1/apps?filter[bundleId]={APP_BUNDLE}')['data'][0];AID=app['id']
 T=[x['id'] for x in req('GET','/v1/territories?limit=200')['data']]
 ALVO=[t for t in T if t not in FORA]

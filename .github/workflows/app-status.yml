@@ -1,0 +1,14 @@
+name: app-status
+# Só lê a situação do app na App Store Connect e mostra o que falta (app-ios/asc/status.py). Não muda nada.
+on: workflow_dispatch
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - run: python app-ios/asc/status.py
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || '9HYCAW3MQK' }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || '32050277-c8a2-423a-a5cf-567c40018bca' }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

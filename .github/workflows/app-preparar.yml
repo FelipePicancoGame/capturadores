@@ -1,0 +1,22 @@
+name: app-preparar
+# Deixa a versão pronta pra revisão (direitos, contato, preço grátis, países, build). NÃO manda pra revisão. app-ios/asc/preparar.py
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Número do build pra ligar na versão (vazio = não liga)
+        required: false
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: app-ios/asc
+      - run: pip install pyjwt cryptography requests
+      - run: python app-ios/asc/preparar.py
+        env:
+          BUILD: ${{ inputs.build }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || '9HYCAW3MQK' }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || '32050277-c8a2-423a-a5cf-567c40018bca' }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

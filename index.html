@@ -18073,8 +18073,8 @@ if(window.CVNATIVO){try{document.documentElement.classList.add('cvnativo');}catc
    Sem anúncio forçado. ADSPUB15NOV (Felipe: 'não quero fazer pra criança'): anúncio personalizado só se o jogador aceitar o aviso de rastreamento da Apple (ATT) e o consentimento do Google (UMP); senão vai sem personalização (npa).
    Hoje usa os códigos de TESTE do Google; trocar ADSIDS pelos do Felipe quando ele criar a conta. #ads0 desliga. */
 (function(){if(!window.CVNATIVO||/[?#&]ads0/.test(location.href))return;
-  /* GOOGLE21DEZ: no Android os códigos são outros. ADSAND = códigos do Felipe para Android (vazio = ainda usa os de TESTE do Google). */
-  const ADSANDROID=/Android/i.test(navigator.userAgent||''),ADSAND=null;
+  /* GOOGLE21DEZ: no Android os códigos são outros. ADSAND = códigos do Felipe para Android (criados no AdMob dele em 21/dez; #adsteste usa os de TESTE do Google). */
+  const ADSANDROID=/Android/i.test(navigator.userAgent||''),ADSAND={app:'ca-app-pub-9482139825936910~7983794464',premio:'ca-app-pub-9482139825936910/3713376968',entre:'ca-app-pub-9482139825936910/9217498431'};
   const ADSIDS=ADSANDROID?(ADSAND&&!/[?#&]adsteste/.test(location.href)?ADSAND:{app:'ca-app-pub-3940256099942544~3347511713',premio:'ca-app-pub-3940256099942544/5224354917',entre:'ca-app-pub-3940256099942544/1033173712'}):/[?#&]adsteste/.test(location.href)?{app:'ca-app-pub-3940256099942544~1458002511',premio:'ca-app-pub-3940256099942544/1712485313',entre:'ca-app-pub-3940256099942544/4411468910'}:{app:'ca-app-pub-9482139825936910~5086255730',premio:'ca-app-pub-9482139825936910/7641421833',entre:'ca-app-pub-9482139825936910/2900231045'};
   const MAXDIA=25,Q=10,en=()=>window.CVLANG==='en';let A=null,pronto=false,init=false,npa=true;
   const dia=()=>new Date().toDateString(),usados=()=>{const v=flags.vid;return v&&v.d===dia()?v.n:0;};

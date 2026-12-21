@@ -39,6 +39,7 @@ if os.environ.get('CHAVE_ARQ') and 'signingConfigs' not in s:
     s=s.replace('    buildTypes {','''    signingConfigs {
         envio {
             storeFile file(System.getenv("CHAVE_ARQ"))
+            storeType "pkcs12"
             storePassword System.getenv("CHAVE_SENHA")
             keyAlias System.getenv("CHAVE_NOME")
             keyPassword System.getenv("CHAVE_SENHA")

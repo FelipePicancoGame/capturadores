@@ -1,6 +1,8 @@
 name: app-android
 # Monta o app Android (Capacitor 8, alvo Android 16 = API 36, exigido pela Google) numa máquina do GitHub.
-# NÃO envia nada para a Google Play. Usa o código de TESTE do AdMob.
+# NÃO envia nada para a Google Play.
+# Com o segredo ANDROID_SEMENTE (criado pelo Felipe) monta o pacote de LOJA assinado e guarda em Artifacts > tame-rush-android-aab.
+# Sem ele, monta só o pacote de teste.
 # Depois de montar, abre o jogo num celular Android simulado e tira fotos (ficam em Artifacts > android-fotos).
 on:
   workflow_dispatch:
@@ -12,33 +14,52 @@ jobs:
   android:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: app-android}}
+    env:
+      SEMENTE: ${{ secrets.ANDROID_SEMENTE }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 21}
-      - run: pip install pillow
+      - run: pip install pillow cryptography
       - run: npm install --legacy-peer-deps && npm run www
       - run: npx cap add android && npx cap sync android && rm -rf www
+      - name: Chave de envio (só se o segredo ANDROID_SEMENTE existir)
+        if: env.SEMENTE != ''
+        run: python3 chave.py
       - run: python3 prep.py
         env:
           VCODE: ${{ inputs.vcode }}
-      - name: Montar o pacote (AAB de teste)
+          ADMOB_APP: ca-app-pub-9482139825936910~7983794464
+      - name: Montar o pacote (de loja se houver chave; senão de teste)
         timeout-minutes: 40
-        run: cd android && chmod +x gradlew && ./gradlew bundleDebug --no-daemon --console=plain | grep -v -E 'UP-TO-DATE|NO-SOURCE|^$' && ls -la app/build/outputs/bundle/debug/
+        run: |
+          cd android && chmod +x gradlew
+          if [ -n "$CHAVE_ARQ" ]; then T=Release; else T=Debug; fi
+          ./gradlew bundle$T --no-daemon --console=plain | grep -E 'BUILD|FAILED|rror|went wrong|:app:(bundle|sign)' || true
+          ls -la app/build/outputs/bundle/*/*.aab
       - name: Tamanhos e APK para o celular simulado
         run: |
           curl -sL "$(curl -s https://api.github.com/repos/google/bundletool/releases/latest | grep browser_download_url | grep 'all' | cut -d'"' -f4)" -o bundletool.jar
-          AAB=android/app/build/outputs/bundle/debug/app-debug.aab
-          java -jar bundletool.jar build-apks --bundle=$AAB --output=s.apks
+          AAB=$(ls android/app/build/outputs/bundle/*/*.aab | head -1); KS=""
+          if [ -n "$CHAVE_ARQ" ]; then KS="--ks=$CHAVE_ARQ --ks-pass=pass:$CHAVE_SENHA --ks-key-alias=envio"; fi
+          java -jar bundletool.jar build-apks --bundle=$AAB --output=s.apks $KS
           echo "TAMANHO DE DOWNLOAD (min,max em bytes):"; java -jar bundletool.jar get-size total --apks=s.apks
           unzip -l s.apks | grep -E "\.apk" | awk '{printf "%8.1f MB  %s\n",$1/1048576,$4}' | sort -rn | head -8
           rm s.apks
-          java -jar bundletool.jar build-apks --bundle=$AAB --output=u.apks --mode=universal
+          java -jar bundletool.jar build-apks --bundle=$AAB --output=u.apks --mode=universal $KS
           unzip -o u.apks universal.apk && rm u.apks && ls -la universal.apk
-          rm -rf android/app/build android/gameassets/build
+          if [ -n "$CHAVE_ARQ" ]; then mkdir -p saida && mv $AAB saida/tame-rush-${{ inputs.vcode }}.aab; fi
+          rm -rf android/app/build android/gameassets/build envio.p12
           df -h . | tail -1
+      - uses: actions/upload-artifact@v4
+        if: env.CHAVE_ARQ != ''
+        with:
+          name: tame-rush-android-aab
+          path: app-android/saida/*.aab
+          retention-days: 14
+          compression-level: 0
       - name: Ligar a aceleração do simulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

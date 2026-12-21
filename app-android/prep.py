@@ -90,6 +90,10 @@ for n in ('ic_launcher','ic_launcher_round'):
         open(q,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
 for q in (res+'/drawable/ic_launcher_background.xml',res+'/drawable-v24/ic_launcher_foreground.xml'):
     if os.path.exists(q): os.remove(q)
+# 6 mais memória para montar (o pacote de recursos tem ~800 MB; com a memória padrão a montagem não terminava)
+p=A+'/gradle.properties'; g=open(p).read() if os.path.exists(p) else ''
+g=re.sub(r'(?m)^org\.gradle\.jvmargs=.*\n?','',g)+'\norg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g\n'
+open(p,'w').write(g)
 def tam(d):
     return sum(os.path.getsize(os.path.join(r,f)) for r,_,fs in os.walk(d) for f in fs)
 print('prep ok | versão',VNAME,'(%s)'%VCODE,'| AdMob',ADMOB,'| no app: %d MB | no pacote de recursos: %d MB'%(tam(pub)//2**20,tam(dst)//2**20))

@@ -25,7 +25,8 @@ jobs:
         env:
           VCODE: ${{ inputs.vcode }}
       - name: Montar o pacote (AAB de teste)
-        run: cd android && chmod +x gradlew && ./gradlew bundleDebug --no-daemon -q && ls -la app/build/outputs/bundle/debug/
+        timeout-minutes: 40
+        run: cd android && chmod +x gradlew && ./gradlew bundleDebug --no-daemon --console=plain | grep -v -E 'UP-TO-DATE|NO-SOURCE|^$' && ls -la app/build/outputs/bundle/debug/
       - name: Tamanhos e APK para o celular simulado
         run: |
           curl -sL "$(curl -s https://api.github.com/repos/google/bundletool/releases/latest | grep browser_download_url | grep 'all' | cut -d'"' -f4)" -o bundletool.jar

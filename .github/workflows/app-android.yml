@@ -42,7 +42,11 @@ jobs:
       - name: Tamanhos e APK para o celular simulado
         run: |
           curl -sL "$(curl -s https://api.github.com/repos/google/bundletool/releases/latest | grep browser_download_url | grep 'all' | cut -d'"' -f4)" -o bundletool.jar
-          AAB=$(ls android/app/build/outputs/bundle/*/*.aab | head -1); KS=""
+          AAB=$(ls android/app/build/outputs/bundle/*/*.aab | head -1)
+          # sem chave de envio: assina o APK do simulador com a chave de teste padrão do Android (pública, só para teste)
+          D=$HOME/.android/debug.keystore
+          [ -f "$D" ] || { mkdir -p $HOME/.android; keytool -genkeypair -keystore "$D" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1; }
+          KS="--ks=$D --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android"
           if [ -n "$CHAVE_ARQ" ]; then KS="--ks=$CHAVE_ARQ --ks-pass=pass:$CHAVE_SENHA --ks-key-alias=envio"; fi
           java -jar bundletool.jar build-apks --bundle=$AAB --output=s.apks $KS
           echo "TAMANHO DE DOWNLOAD (min,max em bytes):"; java -jar bundletool.jar get-size total --apks=s.apks

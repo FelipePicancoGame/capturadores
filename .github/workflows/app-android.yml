@@ -1,35 +1,78 @@
 name: app-android
-# Monta o app Android (Capacitor) numa máquina do GitHub e guarda o APK de TESTE em Artifacts.
-# NÃO envia nada para a Google Play. Usa o ID de teste do AdMob (o ID Android de verdade ainda não existe).
-on: workflow_dispatch
+# Monta o app Android (Capacitor 8, alvo Android 16 = API 36, exigido pela Google) numa máquina do GitHub.
+# NÃO envia nada para a Google Play. Usa o código de TESTE do AdMob.
+# Depois de montar, abre o jogo num celular Android simulado e tira fotos (ficam em Artifacts > android-fotos).
+on:
+  workflow_dispatch:
+    inputs:
+      vcode:
+        description: 'número da versão (inteiro)'
+        default: '1'
 jobs:
   android:
     runs-on: ubuntu-latest
-    defaults: {run: {working-directory: app-ios}}
+    defaults: {run: {working-directory: app-android}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 21}
-      - run: npm install --legacy-peer-deps && npm install --legacy-peer-deps @capacitor/android@^7.0.0 && npm run www
-      - run: npx cap add android
-      - run: npx cap sync android
-      - name: Manifesto (AdMob de teste, câmera do QR)
+      - run: pip install pillow
+      - run: npm install --legacy-peer-deps && npm run www
+      - run: npx cap add android && npx cap sync android && rm -rf www
+      - run: python3 prep.py
+        env:
+          VCODE: ${{ inputs.vcode }}
+      - name: Montar o pacote (AAB de teste)
+        run: cd android && chmod +x gradlew && ./gradlew bundleDebug --no-daemon -q && ls -la app/build/outputs/bundle/debug/
+      - name: Tamanhos e APK para o celular simulado
         run: |
-          python3 - <<'PY'
-          p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
-          if 'com.google.android.gms.ads.APPLICATION_ID' not in s:
-              s=s.replace('</application>','    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>',1)
-          if 'android.permission.CAMERA' not in s:
-              s=s.replace('</manifest>','    <uses-permission android:name="android.permission.CAMERA"/>\n    <uses-feature android:name="android.hardware.camera" android:required="false"/>\n</manifest>',1)
-          open(p,'w').write(s);print(s)
-          PY
-      - name: Montar APK de teste
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q
-      - run: ls -la android/app/build/outputs/apk/debug/
-      - uses: actions/upload-artifact@v4
+          curl -sL "$(curl -s https://api.github.com/repos/google/bundletool/releases/latest | grep browser_download_url | grep 'all' | cut -d'"' -f4)" -o bundletool.jar
+          AAB=android/app/build/outputs/bundle/debug/app-debug.aab
+          java -jar bundletool.jar build-apks --bundle=$AAB --output=s.apks
+          echo "TAMANHO DE DOWNLOAD (min,max em bytes):"; java -jar bundletool.jar get-size total --apks=s.apks
+          unzip -l s.apks | grep -E "\.apk" | awk '{printf "%8.1f MB  %s\n",$1/1048576,$4}' | sort -rn | head -8
+          rm s.apks
+          java -jar bundletool.jar build-apks --bundle=$AAB --output=u.apks --mode=universal
+          unzip -o u.apks universal.apk && rm u.apks && ls -la universal.apk
+          rm -rf android/app/build android/gameassets/build
+          df -h . | tail -1
+      - name: Ligar a aceleração do simulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Abrir no celular simulado e tirar fotos
+        uses: reactivecircus/android-emulator-runner@v2
         with:
-          name: tame-rush-android-teste
-          path: app-ios/android/app/build/outputs/apk/debug/*.apk
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disk-size: 8000M
+          ram-size: 4096M
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          working-directory: app-android
+          script: |
+            mkdir -p fotos
+            adb install -r universal.apk
+            adb shell am start -n com.capturadoresdovale.app/.MainActivity
+            sleep 45
+            adb exec-out screencap -p > fotos/01_45s.png
+            sleep 60
+            adb exec-out screencap -p > fotos/02_105s.png
+            adb shell input tap 540 1200
+            sleep 20
+            adb exec-out screencap -p > fotos/03_toque.png
+            adb shell input tap 540 1600
+            sleep 25
+            adb exec-out screencap -p > fotos/04_toque2.png
+            adb logcat -d > fotos/logcat.txt || true
+            grep -i -E "Capacitor/Console|chromium.*(Uncaught|Error)|AndroidRuntime|FATAL" fotos/logcat.txt | tail -60 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-fotos
+          path: app-android/fotos
           retention-days: 14

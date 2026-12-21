@@ -18022,6 +18022,8 @@ if(window.CVNATIVO){try{document.documentElement.classList.add('cvnativo');}catc
    a abrir (com o preço da Apple no idioma/moeda do aparelho) e ganha o botão RESTAURAR COMPRAS. #compras0 desliga. */
 (function(){if(!window.CVNATIVO||/[?#&]compras0/.test(location.href))return;
   const P='com.capturadoresdovale.app.',en=()=>window.CVLANG==='en';
+  /* GOOGLE21DEZ (Felipe 21/dez: 'agora coloca na google'): no app Android as compras vão pela Google Play (mesmos códigos). A Google não tem 'assinatura não renovável': lá o passe entra como compra comum. */
+  const AND=/Android/i.test(navigator.userAgent||'');
   const gem=n=>{addGems(n);};
   const giveMon=()=>{const fx=['estrelim','trovim'];let sp=fx.find(k=>SP[k]&&!(flags.dex||{})[k]);if(!sp){gem(500);return '+500 💎';}try{const w=grantMon(sp,typeof teamAvg==='function'?teamAvg():10);setTimeout(()=>{try{revealMon(sp,w);}catch(_){}},400);}catch(_){}return SP[sp].name;};
   const PASSEDIAS=30;
@@ -18051,14 +18053,15 @@ if(window.CVNATIVO){try{document.documentElement.classList.add('cvnativo');}catc
       const msg=o.g();flags.compras[o.t==='NON_CONSUMABLE'?pr.id:key]=Date.now();flags.cmpWins=5;/* PISO23NOV */done.push(msg);}
     saveGame();if(done.length)rwToast((en()?'Thank you! ':'Obrigado! ')+done.join(' · '));if(cb){const f=cb;cb=null;f();}}catch(e){}
     try{tr.finish();}catch(_){}}
-  window.CVCOMPRA=function(pg,i,after){const o=(pg?L1:L0)[i];if(!o||!ok){rwToast(en()?'The App Store is not answering. Try again in a moment.':'A loja da Apple não respondeu. Tente de novo daqui a pouco.');return;}
+  window.CVCOMPRA=function(pg,i,after){const o=(pg?L1:L0)[i];if(!o||!ok){rwToast(AND?(en()?'Google Play is not answering. Try again in a moment.':'A Google Play não respondeu. Tente de novo daqui a pouco.'):(en()?'The App Store is not answering. Try again in a moment.':'A loja da Apple não respondeu. Tente de novo daqui a pouco.'));return;}
     const p=store.get(P+o.id);const of=p&&p.getOffer&&p.getOffer();if(!of){rwToast(en()?'Item not available yet.':'Esse item ainda não está disponível.');return;}
     cb=after;store.order(of).then(r=>{if(r&&r.isError&&r.code!==CdvPurchase.ErrorCode.PAYMENT_CANCELLED)rwToast((en()?'Purchase failed: ':'A compra não foi: ')+(r.message||''));}).catch(()=>{});};
   window.CVRESTAURAR=function(){if(!ok)return;rwToast(en()?'Restoring purchases…':'Restaurando compras…');store.restorePurchases().then(()=>{setTimeout(()=>{rwToast(en()?'Purchases restored.':'Compras restauradas.');},1500);}).catch(()=>{});};
   function start(){const C=window.CdvPurchase;if(!C||!C.store)return false;store=C.store;
-    store.register(ALL.map(o=>({id:P+o.id,type:C.ProductType[o.t],platform:C.Platform.APPLE_APPSTORE})));
+    const PLAT=AND?C.Platform.GOOGLE_PLAY:C.Platform.APPLE_APPSTORE;
+    store.register(ALL.map(o=>({id:P+o.id,type:C.ProductType[(AND&&o.t==='NON_RENEWING_SUBSCRIPTION')?'CONSUMABLE':o.t],platform:PLAT})));
     store.when().approved(tr=>deliver(tr));
-    store.initialize([C.Platform.APPLE_APPSTORE]).then(()=>{ok=true;window.CVLOJAOK=1;}).catch(()=>{});return true;}
+    store.initialize([PLAT]).then(()=>{ok=true;window.CVLOJAOK=1;}).catch(()=>{});return true;}
   if(!start()){document.addEventListener('deviceready',start,false);let n=0;const t=setInterval(()=>{if(store||++n>40){clearInterval(t);return;}start();},500);}
   /* botão RESTAURAR COMPRAS dentro da LOJA (exigência da Apple) */
   setInterval(()=>{try{const b=document.getElementById('ljBox');if(!b||!ok||document.getElementById('ljRest'))return;const st=b.firstChild;const e=document.createElement('div');e.id='ljRest';
@@ -18070,7 +18073,9 @@ if(window.CVNATIVO){try{document.documentElement.classList.add('cvnativo');}catc
    Sem anúncio forçado. ADSPUB15NOV (Felipe: 'não quero fazer pra criança'): anúncio personalizado só se o jogador aceitar o aviso de rastreamento da Apple (ATT) e o consentimento do Google (UMP); senão vai sem personalização (npa).
    Hoje usa os códigos de TESTE do Google; trocar ADSIDS pelos do Felipe quando ele criar a conta. #ads0 desliga. */
 (function(){if(!window.CVNATIVO||/[?#&]ads0/.test(location.href))return;
-  const ADSIDS=/[?#&]adsteste/.test(location.href)?{app:'ca-app-pub-3940256099942544~1458002511',premio:'ca-app-pub-3940256099942544/1712485313',entre:'ca-app-pub-3940256099942544/4411468910'}:{app:'ca-app-pub-9482139825936910~5086255730',premio:'ca-app-pub-9482139825936910/7641421833',entre:'ca-app-pub-9482139825936910/2900231045'};
+  /* GOOGLE21DEZ: no Android os códigos são outros. ADSAND = códigos do Felipe para Android (vazio = ainda usa os de TESTE do Google). */
+  const ADSANDROID=/Android/i.test(navigator.userAgent||''),ADSAND=null;
+  const ADSIDS=ADSANDROID?(ADSAND&&!/[?#&]adsteste/.test(location.href)?ADSAND:{app:'ca-app-pub-3940256099942544~3347511713',premio:'ca-app-pub-3940256099942544/5224354917',entre:'ca-app-pub-3940256099942544/1033173712'}):/[?#&]adsteste/.test(location.href)?{app:'ca-app-pub-3940256099942544~1458002511',premio:'ca-app-pub-3940256099942544/1712485313',entre:'ca-app-pub-3940256099942544/4411468910'}:{app:'ca-app-pub-9482139825936910~5086255730',premio:'ca-app-pub-9482139825936910/7641421833',entre:'ca-app-pub-9482139825936910/2900231045'};
   const MAXDIA=25,Q=10,en=()=>window.CVLANG==='en';let A=null,pronto=false,init=false,npa=true;
   const dia=()=>new Date().toDateString(),usados=()=>{const v=flags.vid;return v&&v.d===dia()?v.n:0;};
   async function start(){if(init)return;const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!P)return;init=true;A=P;

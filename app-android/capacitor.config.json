@@ -1,0 +1,10 @@
+{
+  "appId": "com.capturadoresdovale.app",
+  "appName": "Tame Rush",
+  "webDir": "www",
+  "backgroundColor": "#10200f",
+  "android": {
+    "backgroundColor": "#10200f",
+    "appendUserAgent": "CapturadoresApp"
+  }
+}

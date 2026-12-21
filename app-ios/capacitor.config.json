@@ -7,5 +7,9 @@
     "contentInset": "never",
     "backgroundColor": "#10200f",
     "appendUserAgent": "CapturadoresApp"
+  },
+  "android": {
+    "backgroundColor": "#10200f",
+    "appendUserAgent": "CapturadoresApp"
   }
 }

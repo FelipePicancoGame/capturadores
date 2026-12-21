@@ -8,19 +8,44 @@ import os, sys, hmac, hashlib, datetime
 from cryptography import x509
 from cryptography.x509.oid import NameOID
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import pkcs12
 sem=(os.environ.get('SEMENTE') or '').strip().encode()
 if len(sem)<40: sys.exit('ANDROID_SEMENTE não existe ou é curta demais (mínimo 40 letras): não dá para assinar')
-d=lambda r: hmac.new(sem,r,hashlib.sha256).digest()
-N=0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
-k=int.from_bytes(d(b'tame-rush-android-envio-v1/a')+d(b'tame-rush-android-envio-v1/b'),'big')%(N-1)+1
-key=ec.derive_private_key(k,ec.SECP256R1())
+# Chave RSA de 2048 bits (o tipo que a Google Play pede), sempre a mesma para a mesma semente:
+# os números aleatórios saem de um gerador alimentado só pela semente.
+fluxo=hashlib.shake_256(b'tame-rush-android-envio-v2/'+sem).digest(1<<20); pos=[0]
+def pega(n):
+    b=fluxo[pos[0]:pos[0]+n]; pos[0]+=n
+    if len(b)<n: sys.exit('gerador esgotado')
+    return b
+def primo_provavel(n):
+    for q in (3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97):
+        if n%q==0: return n==q
+    dd=n-1; r=0
+    while dd%2==0: dd//=2; r+=1
+    for a in (2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71):
+        x=pow(a,dd,n)
+        if x in (1,n-1): continue
+        for _ in range(r-1):
+            x=x*x%n
+            if x==n-1: break
+        else: return False
+    return True
+def primo():
+    while True:
+        c=int.from_bytes(pega(128),'big')|(3<<1022)|1
+        if c%65537!=1 and primo_provavel(c): return c
+P=primo(); Q=primo()
+while Q==P: Q=primo()
+if P<Q: P,Q=Q,P
+E=65537; D=pow(E,-1,(P-1)*(Q-1))
+key=rsa.RSAPrivateNumbers(P,Q,D,D%(P-1),D%(Q-1),pow(Q,-1,P),rsa.RSAPublicNumbers(E,P*Q)).private_key()
 nome=x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,'Tame Rush upload'),x509.NameAttribute(NameOID.ORGANIZATION_NAME,'Fpimpulse LLC'),x509.NameAttribute(NameOID.COUNTRY_NAME,'US')])
 cert=(x509.CertificateBuilder().subject_name(nome).issuer_name(nome).public_key(key.public_key()).serial_number(2026122101)
       .not_valid_before(datetime.datetime(2026,12,21)).not_valid_after(datetime.datetime(2056,12,21))
-      .sign(key,hashes.SHA256(),ecdsa_deterministic=True))
-senha=hmac.new(sem,b'tame-rush-android-envio-v1/senha',hashlib.sha256).hexdigest()[:40]
+      .sign(key,hashes.SHA256()))
+senha=hmac.new(sem,b'tame-rush-android-envio-v2/senha',hashlib.sha256).hexdigest()[:40]
 arq=os.path.abspath('envio.p12')
 open(arq,'wb').write(pkcs12.serialize_key_and_certificates(b'envio',key,cert,None,serialization.BestAvailableEncryption(senha.encode())))
 ge=os.environ.get('GITHUB_ENV')

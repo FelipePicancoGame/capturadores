@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "www": "rm -rf www && mkdir -p www && cp ../index.html ../manifest.webmanifest ../privacidade.html www/ && cp -R ../assets ../blobs ../icones www/"
+    "www": "node ../tools/mobile-pack.cjs"
   },
   "dependencies": {
     "@capacitor/core": "^8.0.0",

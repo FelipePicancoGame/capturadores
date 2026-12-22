@@ -1,0 +1,6 @@
+Imagens da página do jogo no Google Play (21/dez/2026)
+- icone_512.png: ícone da loja (o mesmo do iPhone, 512x512).
+- feature_1024x500.png: faixa da loja ("recurso gráfico"), montada com arte que já é do jogo
+  (cenário bg_campo, logo Tame Rush, Brotim, Marolo, Estrelim, Fagulho).
+- Fotos de telefone: as 7 de app-ios/asc/fotos/en-US/iphone (1320x2868), mesma ordem da Apple.
+- Fotos de tablet 7" e 10": as 7 de app-ios/asc/fotos/en-US/ipad (2064x2752).

@@ -530,12 +530,18 @@ window.CVNovasHistoriasDados={"versao": 1, "status": "PROPOSTAS_NOVAS_EM_COPIA_D
 (function(){try{if(/noprescale/.test(location.hash))return;
   const P=CanvasRenderingContext2D.prototype,di=P.drawImage,fd=Object.getOwnPropertyDescriptor(P,'filter');
   let CAP=window.__LEVE?10e6:28e6;const MAXPX=2.8e6,PER=32;let USED=0,NB=0,HIT=0,NEG=0;const ALL=new Set(),MAP=new WeakMap();const now=()=>performance.now();
-  window.__prescaleInfo=()=>({copias:ALL.size,mb:Math.round(USED/1048576),criadas:NB,usos:HIT,cap:Math.round(CAP/1048576),negadas:NEG});window.__prescaleCap=v=>{if(v>0)CAP=v;return CAP;};
+  window.__prescaleInfo=()=>({copias:ALL.size,mb:Math.round(USED/1048576),criadas:NB,usos:HIT,cap:Math.round(capNow()/1048576),negadas:NEG});window.__prescaleCap=v=>{if(v>0)CAP=v;return CAP;};
   function drop(e){if(e.c){USED-=e.c.width*e.c.height*4;try{e.c.width=e.c.height=0;}catch(_){}e.c=null;}ALL.delete(e);}
   /* CACHEFIRME28NOV (report 605, Arena com amigo pesada): com a tela cheia de monstrinhos na nitidez alta as cópias prontas não cabiam no limite e o jogo apagava cópias que estava usando naquele mesmo instante pra criar outras (centenas por segundo). Agora só sai cópia que não é usada há 1,5 s; se não couber, aquele desenho é feito direto, sem criar cópia. O limite também acompanha o tamanho da tela. */
-  let BIGPX=0;const capNow=cv0=>{if(window.__LEVE)return CAP;if(cv0){const a=cv0.width*cv0.height;if(a>BIGPX)BIGPX=a;}return Math.max(CAP,Math.min(56e6,BIGPX*12));};
+  let BIGPX=0;const capNow=cv0=>{if(window.__LEVE)return CAP;
+    // R685. No iOS, limite só as cópias pré-escaladas na Muralha.
+    // Se faltar espaço o drawImage original continua na mesma resolução.
+    if(cvWallIOS())return Math.min(CAP,20*1024*1024);
+    if(cv0){const a=cv0.width*cv0.height;if(a>BIGPX)BIGPX=a;}return Math.max(CAP,Math.min(56e6,BIGPX*12));};
+  const cvIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  const cvWallIOS=()=>cvIOS&&window.__GM&&window.__GM()==='wall';
   function trim(target){const t=now(),L=[...ALL].sort((a,b)=>a.lu-b.lu);for(const e of L){if(USED<=target||t-e.lu<1500)break;drop(e);}}
-  setInterval(()=>{try{const t=now();for(const e of [...ALL])if(t-e.lu>20000)drop(e);}catch(_){}},5000);
+  setInterval(()=>{try{const t=now();if(cvWallIOS()&&USED>capNow())trim(capNow());for(const e of [...ALL])if(t-e.lu>20000)drop(e);}catch(_){}},5000);
   /* arte do tamanho do mapa inteiro (mapa pintado, interiores): vira pedaços de 256x256 já no tamanho da tela; só os pedaços que aparecem são feitos */
   const TS=256,TMAP=new WeakMap();
   function tiles(ctx,im,isImg,n,sx,sy,sw,sh,dx,dy,m,QW,QH,src){const cv=ctx.canvas;if(!cv||!cv.width)return false;
@@ -1261,7 +1267,18 @@ const EVATLSRC={fagulho:'assets/outros/fagulho.webp',trovim:'assets/outros/trovi
 /* TESTE Ludo 23out: caminhada 8 direções do Trovim forma 1 (Ludo Directional Sprites, 16 quadros, com marca d'água do plano grátis) */
 (()=>{/* 29/out (Felipe: Trovim andando com a arte antiga): caminhada nova do Buchecha, 12 quadros, 8 direções (ANIMACOES_TODOS_27out/trovim, correção 28out). Substitui o teste Ludo. */const W={"s": {"bb": [36, 15, 121, 166], "src": "blobs/7194b57ed369e6a344fb006f5d1a386a.webp"}, "n": {"bb": [29, 15, 129, 162], "src": "blobs/5a9b1e0fda21abb76bd7e1cd2feb2aa6.webp"}, "e": {"bb": [28, 15, 134, 162], "src": "blobs/edb6535ff27921d6bee07bf3062f4a47.webp"}, "w": {"bb": [27, 17, 139, 160], "src": "blobs/26bb87f8e2485b89ed9ee351b1c3d8cd.webp"}, "ne": {"bb": [26, 16, 140, 163], "src": "blobs/c61361592f83f1a3e0765369951ae72c.webp"}, "nw": {"bb": [28, 15, 137, 164], "src": "blobs/1a2a283783db1580cf1bd39d715a076b.webp"}, "se": {"bb": [27, 15, 138, 163], "src": "blobs/c709ce5c6badc8102c06274326263a55.webp"}, "sw": {"bb": [33, 16, 126, 163], "src": "blobs/dbcb73c1baa23db8ff3cf1e53fe8d748.webp"}};for(const d in W){const k=d==='s'?'trovim':'trovim@'+d;MONANIMSRC[k]=MONANIMSRC[k]||{};MONANIMSRC[k].walk={n:12,fps:10,bb:W[d].bb,src:W[d].src};}})();
 const EVATL={};/* PEDRISCOHD09NOV (Felipe: "o Pedrisco tá certo", o de pé HD): o Pedrisco saiu da troca por retrato antigo; Pedregão e Cordilhão continuam os de 4 patas */const EVPORT={"fagulho": "blobs/247e6346c8e932a0b9d714c613257f14.webp", "trovim": "blobs/45c5ce035e660ee3fa42fc9120e2dece.webp", "cordilhao": "blobs/72801f58ea075ce9ef8c2ad765ae3785.webp", "vulcanela": "blobs/39448288ce0fe446d1ebd6dfa1700fb4.webp", "peixonete": "blobs/66de2bfa310924997a3ab13a7186cd96.webp", "trovim3": "blobs/bf3c93c9652ffc43348e5ab9cfc25420.webp", "pedregao": "blobs/af4c4c5c34aae0782abb90ce9b1c18a1.webp", "fornalho": "blobs/2a6d59c9bee45c923e0f1f59245cacea.webp", "maremoto": "blobs/5a32c0c513c7fcf3d2562e1b0179f0d1.webp", "arvorito": "blobs/fe36d5aca691b8139deb54318646856b.webp", "trovim2": "blobs/ebb2d46d4ce5ba3e2f163bf96cd3f74c.webp", "assombrao": "blobs/8dc8b3b5c9adcecb83b9b6b3a3ac2e13.webp", "montanhao": "blobs/462d6ea75bc4902f36a38dac6eec1712.webp", "zumbirex": "blobs/e6e757883c343609605c3e2b6de43d64.webp", "florestao": "blobs/33576619a4eb9cacaa018da418081190.webp"};setTimeout(()=>{try{for(const k of Object.keys(EVPORT)){if(typeof MONIMG==='undefined'||!MONIMG[k])continue;const im=new Image();im.onload=()=>{MONIMG[k]=im;try{for(const cc of [SPR,SIL,WSIL])for(const qq of Object.keys(cc))if(qq===k||qq===k+'*')delete cc[qq];for(const qq of Object.keys(TSIL))if(qq.startsWith(k))delete TSIL[qq];}catch(_){}};im.src=EVPORT[k];}}catch(_){}},400);
-setInterval(()=>{try{const now=performance.now();if(typeof G!=='undefined'&&G.mode!=='world'&&G.mode!=='title')return;for(const T of [EVATL,typeof MONATL!=='undefined'?MONATL:{}])for(const k of Object.keys(T)){const e=T[k];if(e&&e.ok&&!e.cbs.length&&now-(e.t||0)>60000){try{e.im.onload=null;e.im.src='';}catch(_){}delete T[k];}}}catch(_){}},2000);
+// R685. As linhas já recortadas têm canvas próprio. Na Muralha, descarte a folha
+// após o último recorte, inclusive quando várias ondas usam a mesma partida.
+function cvAtlasSweep(now,mode){
+  const wall=mode==='wall';
+  if(!wall&&mode!=='world'&&mode!=='title')return;
+  for(const table of [EVATL,MONATL])for(const key of Object.keys(table)){
+    const e=table[key];
+    if(!e||!e.ok||e.cbs.length||now-e.t<(wall?10000:60000))continue;
+    e.im.onload=null;e.im.onerror=null;e.im.src='';delete table[key];
+  }
+}
+setInterval(()=>{try{cvAtlasSweep(performance.now(),G.mode);}catch(_){}},2000);
 function evAtl(k,cb){let e=EVATL[k];if(!e){e=EVATL[k]={im:new Image(),cbs:[],ok:false};e.ol=()=>{e.ok=true;e.t=performance.now();try{__EV('atlas evolução '+k+' '+e.im.naturalWidth+'x'+e.im.naturalHeight);}catch(_){}for(const f of e.cbs)try{f(e.im);}catch(_){}e.cbs=[];};e.im.onload=e.ol;e.im.src=EVATLSRC[k];}/* 28/out: a arte solta da memória (sistema de 26/out) volta 'carregando'; antes o recorte saía vazio e o monstrinho ficava sem costas (aparecia de frente) */if(e.ok&&!(e.im.complete&&e.im.naturalWidth>0)){e.ok=false;e.im.onload=e.ol;}e.t=performance.now();if(e.ok)cb(e.im);else e.cbs.push(cb);}
 function evAtlRow(d,A){evAtl(d.ea,AI=>{const fw=256,fh=256,c=document.createElement('canvas');c.width=fw*A.n;c.height=fh;const x=c.getContext('2d');x.drawImage(AI,0,d.r*fh,c.width,fh,0,0,c.width,fh);const q=x.getImageData(0,0,c.width,fh).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let f=0;f<A.n;f++)for(let yy=0;yy<fh;yy+=2)for(let xx=0;xx<fw;xx+=2){if(q[(yy*c.width+f*fw+xx)*4+3]>40){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}}Object.assign(A,{img:c,fw,fh,bx:x0,by:y0,bw:x1-x0+1,bh:y1-y0+1,ok:x1>=0});});}
 const MONATL={};function monAtl(k,cb){let e=MONATL[k];if(!e){e=MONATL[k]={im:new Image(),cbs:[],ok:false};e.ol=()=>{e.ok=true;e.t=performance.now();try{__EV('atlas '+k+' '+e.im.naturalWidth+'x'+e.im.naturalHeight);}catch(_){}for(const f of e.cbs)try{f(e.im);}catch(_){}e.cbs=[];};e.im.onload=e.ol;e.im.src=MONATLSRC[k];}/* 28/out: a arte solta da memória (sistema de 26/out) volta 'carregando'; antes o recorte saía vazio e o monstrinho ficava sem costas (aparecia de frente) */if(e.ok&&!(e.im.complete&&e.im.naturalWidth>0)){e.ok=false;e.im.onload=e.ol;}e.t=performance.now();if(e.ok)cb(e.im);else e.cbs.push(cb);}
@@ -7511,11 +7528,17 @@ const TDOFF={};function tdMonOff(sp,sc0){sc0=sc0||.48;const _b=String(sp).replac
 const TDDIRK={s:[[null,0]],se:[['se',0],['e',0],[null,0]],e:[['e',0]],ne:[['ne',0],['e',0],['n',0]],n:[['n',0],['costas',0]],nw:[['nw',0],['w',0],['e',1],['n',0]],w:[['w',0],['e',1]],sw:[['sw',0],['w',0],['e',1],[null,0]]};
 function tdFace(tw){const base=String(tw.sp).replace('*','');if(REDUCED||tw.ax==null||performance.now()-(tw._aT||0)>2500)return {dir:null,flip:false,S:MONANIM[base]};
   const a=Math.atan2(tw.ay-tw.y,tw.ax-tw.x)*180/Math.PI,sec=['e','se','s','sw','w','nw','n','ne'][((Math.round(a/45)%8)+8)%8];
-  for(const [d,fl] of TDDIRK[sec]){if(fl&&MONNOMIR[base])continue;const S=d?MONANIM[base+'@'+d]:MONANIM[base];if(S&&((S.attack&&S.attack.ok)||(S.idle&&S.idle.ok)))return {dir:d,flip:!!fl,S};}
+  // R683. A animação norte antiga do Tempestor desloca a cauda para o flanco.
+  // Use o mesmo par parado/ataque de costas, inclusive nas diagonais que recorrem a norte.
+  for(const [dir,fl] of TDDIRK[sec]){
+    const d=base==='trovim3'&&dir==='n'?'costas':dir;if(fl&&MONNOMIR[base])continue;const S=d?MONANIM[base+'@'+d]:MONANIM[base];if(S&&((S.attack&&S.attack.ok)||(S.idle&&S.idle.ok)))return {dir:d,flip:!!fl,S};}
   return {dir:null,flip:false,S:MONANIM[base]};}
 function tdTowerMon(tw,x,y,sc,o){const F=tdFace(tw),A=F.S&&F.S.attack&&F.S.attack.ok?F.S.attack:null;let act='idle',fix;
   if(A&&tw._aT){const el=performance.now()-tw._aT,fps=A.fps||MONANIMFPS.attack||14;if(el<A.n/fps*1000){act='attack';fix=Math.floor(el*fps/1000);}}
-  const pm=MONDIR;MONDIR=F.dir;try{drawMonFx(tw.sp,x,y,sc,F.flip,Object.assign({},o,{act,fix}));}finally{MONDIR=pm;}}
+  const pm=MONDIR;MONDIR=F.dir;
+  // O desenho de costas usa uma linha dos pés diferente no combate.
+  if(F.dir==='costas'&&String(tw.sp).replace('*','')==='trovim3')y+=(MONFOOT-67.1)*sc*(o.sy||1);
+  try{drawMonFx(tw.sp,x,y,sc,F.flip,Object.assign({},o,{act,fix}));}finally{MONDIR=pm;}}
 function tdUpCost(t){return Math.round((40*t.lvl+25)*((TD&&TD.gCheap)||1));}
 function tdPop(x,y,t,col=C.white,size=8){TD.pops.push({x,y,vy:-1.2,t,col,size,life:40});}
 function tdPart(x,y,col,n=5,o={}){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=(o.sp||1.4)*(.4+Math.random());TD.parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(o.up||0),life:o.life||20,max:o.life||20,col,size:o.size||2,grav:o.grav??.05,kind:o.kind||'spark'});}}
@@ -15577,7 +15600,7 @@ window.__GM=function(){try{return G.mode;}catch(_){return '';}};
     top.sort((a,b)=>b[0]-a[0]);let au=0;try{for(const k in MFS.buf){const bb=MFS.buf[k];if(bb)au+=bb.length*bb.numberOfChannels*4;}}catch(_){}
     let jog={};try{jog={modo:G.mode,ui:ui.length,inimigos:(G.mode==='surv'&&SV?SV.foes.length:G.mode==='wall'&&WL?WL.foes.length:G.mode==='td'&&TD?TD.foes.length:0),tempoModo:(G.mode==='surv'&&SV?Math.round(SV.time/60):null),anim:typeof MONLIVE!=='undefined'?MONLIVE.size:null,telas:typeof UIKI!=='undefined'?Object.keys(UIKI).join(','):'',mapa:G.map};}catch(_){}
     const M=x=>Math.round(x/1048576);
-    return {sid:SID,build:BUILD,quando:new Date().toISOString(),seg:Math.round((now-T0)/1000),fps,...jog,quadrosMB:M(cvMB),quadrosN:cvN,quadrosGrandes:big.slice(0,8).join(' '),imagensMB:M(imMB),imagensN:imN,imagensUsadas30sMB:M(im30),maiores:top.slice(0,8).map(t=>M(t[0])+'MB '+t[1]).join(' | '),musicaMB:M(au),
+    return {sid:SID,versao:"cv-v758",copiasMB:window.__prescaleInfo?window.__prescaleInfo().mb:null,build:BUILD,quando:new Date().toISOString(),seg:Math.round((now-T0)/1000),fps,...jog,quadrosMB:M(cvMB),quadrosN:cvN,quadrosGrandes:big.slice(0,8).join(' '),imagensMB:M(imMB),imagensN:imN,imagensUsadas30sMB:M(im30),maiores:top.slice(0,8).map(t=>M(t[0])+'MB '+t[1]).join(' | '),musicaMB:M(au),
       heapMB:performance.memory?M(performance.memory.usedJSHeapSize):null,ua:navigator.userAgent.slice(0,140),tela:screen.width+'x'+screen.height+'@'+(devicePixelRatio||1),memAparelhoGB:navigator.deviceMemory||null,teste:window.__TESTE||'',soltas:(window.__unloadInfo?JSON.stringify(__unloadInfo()):''),eventos:EV.slice(-25).join(' > '),erros:ERR.join(' || '),base:window.__DIAGDB||'?'};}
   let prev=null;try{prev=JSON.parse(localStorage.getItem('cv_diag')||'null');}catch(_){}
   /* ERROSOCULTOS05NOV (05/nov, Felipe: "quando a pessoa fecha o jogo aparece o erro na frente da tela, retira isso... se o erro acontecer, na hora que apertar o 🐞 manda pra você"):
@@ -15703,6 +15726,42 @@ try{if(!flags.playTFix&&flags.playTOld!=null){const F=flags.fpsM||{},v=Object.va
 (function(){
 const RPQ='cv_reports_pend';
 function rpShrink(src,maxW,q){return new Promise(res=>{try{const im=new Image();im.onload=()=>{try{const k=Math.min(1,maxW/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q));}catch(e){res('');}};im.onerror=()=>res('');im.src=src;}catch(e){res('');}});}
+// R684. O capítulo fica sobre #screen. Registre a composição visível do
+// capítulo e as posições reais dos elementos, nunca o menu antigo por baixo.
+// A prévia é um mapa da tela. Um print anexado pelo jogador continua separado.
+function rpChapterMap(root){
+  const w=innerWidth,h=innerHeight,c=document.createElement('canvas');
+  c.width=Math.min(480,w);c.height=Math.round(h*c.width/w);
+  const x=c.getContext('2d');x.scale(c.width/w,c.height/h);
+  x.fillStyle='#20374a';x.fillRect(0,0,w,h);
+  const labels=[];
+  for(const el of root.querySelectorAll('img,canvas,button,.c1-card2,.c1-modal,.c1-dialogue,h1,h2,h3,p,strong')){
+    const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+    if(!r.width||!r.height||r.right<=0||r.bottom<=0||r.left>=w||r.top>=h||s.visibility==='hidden'||+s.opacity===0)continue;
+    const {left:l,top:t,width:b,height:d}=r;
+    x.save();x.beginPath();x.rect(l,t,b,d);x.clip();
+    if(el.tagName==='IMG'||el.tagName==='CANVAS'){
+      const iw=el.naturalWidth||el.width,ih=el.naturalHeight||el.height;
+      const k=s.objectFit==='cover'?Math.max(b/iw,d/ih):s.objectFit==='contain'?Math.min(b/iw,d/ih):0;
+      try{if(k)x.drawImage(el,l+(b-iw*k)/2,t+(d-ih*k)/2,iw*k,ih*k);else x.drawImage(el,l,t,b,d);}catch(_){}
+    }else{
+      const panel=el.matches('.c1-card2,.c1-modal'),button=el.tagName==='BUTTON';
+      x.fillStyle=button?'#176242':panel?'#ffefd5':'rgba(255,249,228,.94)';x.fillRect(l,t,b,d);
+      if(!panel){
+        const str=el.innerText.trim().replace(/\s+/g,' ').slice(0,100);
+        x.fillStyle=button?'white':'#15253b';x.font='bold '+Math.min(15,d*.72)+'px sans-serif';
+        x.textAlign='center';x.textBaseline='middle';x.fillText(str,l+b/2,t+d/2,b);
+        if(button&&str)labels.push(str);
+      }
+    }
+    x.restore();
+  }
+  const stage=root.querySelector('.c1-modal')?'confirm':root.querySelector('.c1-pick')?'choice':'story';
+  x.fillStyle='#15253b';x.fillRect(0,0,w,17);x.fillStyle='white';x.font='12px sans-serif';
+  x.fillText('Cap. 1 · '+stage+' · '+(window.CVLANG==='en'?'layout preview':'prévia da tela'),6,13,w-12);
+  let url='';try{url=c.toDataURL('image/jpeg',.85);}finally{c.width=c.height=0;}
+  return {url,stage,labels:labels.slice(-6).join(' / '),width:w,height:h};
+}
 function rpShot(){try{const c=document.getElementById('screen');if(!c)return '';return c.toDataURL('image/jpeg',.8);}catch(e){return '';}}
 function rpCtx(){const o={};try{o.modo=G.mode;o.mapa=G.map;o.x=P.x;o.y=P.y;}catch(e){}try{o.nome=flags.nome||'';o.tid=String(flags.tid||'');o.horas=Math.round((flags.playT||0)/36)/100;}catch(e){}
   try{o.versao=String(window.__APPVER||'');}catch(e){}try{o.onde=location.host||'claude';}catch(e){}
@@ -15741,7 +15800,9 @@ body.cadv.cadbig #rpBtn{left:auto;right:max(4px,env(safe-area-inset-right,0px));
 const btn=document.createElement('button');btn.id='rpBtn';btn.type='button';btn.textContent='🐞';btn.setAttribute('aria-label','Avisar um problema');btn.title='Avisar um problema';
 ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(ev=>btn.addEventListener(ev,e=>{e.stopPropagation();},{passive:true}));
 btn.addEventListener('click',()=>rpOpen());document.body.appendChild(btn);
-async function rpOpen(){if(document.getElementById('rpBox'))return;const shotFull=rpShot();let shot=await rpShrink(shotFull,360,.66),marcas=[];let print='';try{autoPause();}catch(e){}
+async function rpOpen(){if(document.getElementById('rpBox'))return;const chapter=document.getElementById('cv-chapter');
+  let map=null;if(chapter)try{map=rpChapterMap(chapter);}catch(_){}
+  const shotFull=chapter?(map?map.url:''):rpShot();let shot=shotFull?await rpShrink(shotFull,360,.66):"",marcas=[];let print='';try{autoPause();}catch(e){}
   const box=document.createElement('div');box.id='rpBox';box.innerHTML=`<div class="pp" role="dialog" aria-label="Avisar um problema"><h3>🐞 Avisar um problema</h3>
    <p>Conte o que aconteceu. A foto desta tela já vai junto. Se você tirou um print, anexe também.</p>
    <p style="color:#1d7a3a;font-weight:bold">💎 Achou um problema de verdade? Quando ele for corrigido, você ganha 1 cristal!</p>
@@ -15790,7 +15851,9 @@ async function rpOpen(){if(document.getElementById('rpBox'))return;const shotFul
     bar.querySelector('[data-a=desf]').onclick=e=>{e.stopPropagation();R.pop();pinta();};
     bar.querySelector('[data-a=ok]').onclick=async e=>{e.stopPropagation();ov.remove();if(rb)rb.style.visibility='';box.style.display='';
       if(!R.length)return;marcas=R.slice();
-      try{const c=document.getElementById('screen'),r=c.getBoundingClientRect(),im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=shotFull;});
+      try{if(!shotFull)return;
+        const c=map?{width:480,height:Math.round(480*map.height/map.width)}:document.getElementById('screen');
+        const r=map?{left:0,top:0,width:innerWidth,height:innerHeight}:c.getBoundingClientRect(),im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=shotFull;});
         const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');if(im.naturalWidth)x.drawImage(im,0,0,t.width,t.height);
         const kx=c.width/r.width,ky=c.height/r.height;x.lineWidth=Math.max(4,c.width/120);x.strokeStyle='#ff2a2a';x.fillStyle='rgba(255,42,42,.12)';
         for(const q of R){const X=(Math.min(q.x0,q.x1)-r.left)*kx,Y=(Math.min(q.y0,q.y1)-r.top)*ky,W=Math.abs(q.x1-q.x0)*kx,H=Math.abs(q.y1-q.y0)*ky;x.fillRect(X,Y,W,H);x.strokeRect(X,Y,W,H);}
@@ -15800,6 +15863,7 @@ async function rpOpen(){if(document.getElementById('rpBox'))return;const shotFul
   $('#rpS').onclick=async()=>{const t=$('#rpT').value.trim();if(!t&&!print&&!marcas.length){$('#rpM').textContent='Escreva o problema ou anexe um print.';return;}
     $('#rpS').disabled=true;$('#rpM').textContent='Enviando…';
     const r=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),texto:t+(marcas.length?' [marcou '+marcas.length+' lugar(es) na tela]':''),tela_jogo:shot,print},rpCtx());
+    if(chapter)r.eventos=['CAP1 '+(map?map.stage+' · '+map.labels:'sem prévia')].concat(r.eventos||[]);
     const ok=await rpSend(r);if(!ok){const L=rpPend();L.push(r);rpSavePend(L);}
     $('#rpM').textContent=ok?'Enviado! Obrigado por ajudar a melhorar o jogo. 💛':'Sem internet agora. Guardei aqui e envio sozinho depois. 💛';
     try{tone([660,880,1320],.05);}catch(e){}setTimeout(close,1600);};

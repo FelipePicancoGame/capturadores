@@ -1,0 +1,40 @@
+name: app-android-partes
+# Pega o pacote de loja JÁ MONTADO (Artifacts > tame-rush-android-aab de uma montagem do app-android)
+# e guarda de novo em 3 arquivos menores, cada um com pedaços de 9 MB (+ a conferência sha256).
+# Serve só para levar o arquivo até a Play Console pelo Chrome do Felipe (limite de 10 MB por envio).
+# NÃO envia nada para a Google Play e não muda nada no repositório.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: 'número da montagem (run id) do app-android'
+        required: true
+permissions:
+  actions: read
+  contents: read
+jobs:
+  partes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tame-rush-android-aab
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+          path: aab
+      - run: |
+          F=$(ls aab/*.aab | head -1); ls -la $F
+          echo "INTEIRO $(sha256sum $F | cut -d' ' -f1) $(stat -c %s $F) $(basename $F)"
+          mkdir -p p1 p2 p3 all
+          split -b 9000000 -d -a 3 $F all/p
+          n=$(ls all | wc -l); echo "pedaços: $n"
+          (cd all && sha256sum p* > ../somas.txt); cat somas.txt
+          i=0; for f in $(ls all | sort); do g=$(( i*3/n + 1 )); mv all/$f p$g/; i=$((i+1)); done
+          for g in 1 2 3; do cp somas.txt p$g/; done
+          du -sh p1 p2 p3
+      - uses: actions/upload-artifact@v4
+        with: {name: aab-partes-1, path: p1, retention-days: 3, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        with: {name: aab-partes-2, path: p2, retention-days: 3, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        with: {name: aab-partes-3, path: p3, retention-days: 3, compression-level: 0}

@@ -13,6 +13,8 @@ NOVO={'en-US':"""• Much smaller download: the rest of the adventure downloads 
 • Perdeu a partida? Continue com cristais ou assistindo a um vídeo.
 • Prêmios por vídeo em todos os modos de jogo.
 • Correção do prêmio depois do vídeo e muitas outras melhorias."""}
+# Felipe 23/dez: o anúncio entre partidas não é opcional, então a descrição diz que contém anúncios
+TROCA=[('Free to play, with optional purchases and optional ads.','Free to play. Contains ads and optional purchases.'),('Grátis, com compras e anúncios opcionais.','Grátis. Contém anúncios e compras opcionais.')]
 NOTAS="""Thank you for reviewing this update of Valekin: Tame Rush.
 
 - No account or login is needed. The game starts right away; tap NEW GAME and follow the short intro.
@@ -47,7 +49,11 @@ else:
 vid=v['id'];print('versão',VERSAO,vid)
 for l in req('GET',f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations')['data']:
     lc=l['attributes']['locale'];t=NOVO.get(lc) or NOVO['en-US']
-    req('PATCH','/v1/appStoreVersionLocalizations/'+l['id'],D('appStoreVersionLocalizations',l['id'],{'whatsNew':t}));print('novidades',lc,'ok')
+    d=l['attributes'].get('description') or '';n=d
+    for x,y in TROCA:n=n.replace(x,y)
+    at={'whatsNew':t}
+    if n!=d:at['description']=n
+    req('PATCH','/v1/appStoreVersionLocalizations/'+l['id'],D('appStoreVersionLocalizations',l['id'],at));print('novidades',lc,'ok | descrição','corrigida' if n!=d else 'igual')
 A={'contactFirstName':'Felipe','contactLastName':'Picanco','contactPhone':'+1 912 800 1864','contactEmail':'capturadoresdovale@gmail.com','demoAccountRequired':False,'notes':NOTAS}
 rd=req('GET',f'/v1/appStoreVersions/{vid}/appStoreReviewDetail',morre=False)
 if rd and rd.get('data'):req('PATCH','/v1/appStoreReviewDetails/'+rd['data']['id'],D('appStoreReviewDetails',rd['data']['id'],A))

@@ -44,6 +44,7 @@ for v in list(T['VOZ2'].values())[:23]:nuc.update(x for x in v if x)
 nuc.update(v[i] for v in T['VOZIA'] for i in(1,2))
 nuc.update(v for v in T['C1'].values() if isinstance(v,str))
 nuc.update(p for p in arq if p.startswith(('assets/fontes','assets/sfx','assets/musica','icones')))
+nuc.update(p for p in arq if p.startswith('assets/outros/npc_') and 'samuel' in p)  # missao do Samuel e logo no comeco
 # monstrinhos
 biomas=['campo','praia','deserto','montanha','gelo','vulcao','outono','cristal','noite','pantano','ruinas','castelo','chuva','ceu','aurora']
 eb={k:1 if i<3 else 2 if i<6 else 3 if i<9 else 4 for i,k in enumerate(biomas)};esp={}

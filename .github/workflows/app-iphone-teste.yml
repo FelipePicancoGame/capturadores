@@ -11,7 +11,8 @@ jobs:
     defaults: {run: {working-directory: app-ios}}
     steps:
       - uses: actions/checkout@v4
-      - run: X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version
+      - run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - name: Pacote pequeno
@@ -23,7 +24,8 @@ jobs:
           npx cap sync ios
           /usr/libexec/PlistBuddy -c "Add :GADApplicationIdentifier string ca-app-pub-3940256099942544~1458002511" ios/App/App/Info.plist || true
       - name: Montar
-        run: cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning: .*Asset|BUILD" | tail -30
+        run: |
+          cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|BUILD" | tail -30
       - name: Abrir no iPhone simulado
         run: |
           APP=$(ls -d $RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/*.app | head -1); du -sh "$APP"

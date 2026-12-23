@@ -99,6 +99,7 @@ for p,z in sorted(arq.items()):
     elif r:n=min(4,(int(r[1])-1)//3+1)
     elif a:n=AREA[a] or 1
     elif bi:n=eb[bi]
+  if '/sam_' in p:n=1
   if p in NOVAS:n=max(n,3)
   if p in TELAS or 'combina_' in p:n=1
   if etapa.get(p):n=min(n,etapa[p])

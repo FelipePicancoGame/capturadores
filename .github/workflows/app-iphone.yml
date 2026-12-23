@@ -6,6 +6,7 @@ on:
     inputs:
       build: {description: "número do build (sobe 1 a cada envio)", required: true, default: "1"}
       maquina: {description: "máquina Mac do GitHub (macos-latest; se faltar máquina, tente macos-15)", required: false, default: "macos-latest"}
+      partes: {description: "1 = app pequeno, o resto baixa depois (tools/partes); 0 = app inteiro", required: false, default: "1"}
 jobs:
   ios:
     runs-on: ${{ inputs.maquina || 'macos-latest' }}
@@ -17,7 +18,12 @@ jobs:
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: npm install --legacy-peer-deps && npm run www
+      - name: Pacote do jogo
+        env: {PARTES: "${{ inputs.partes }}"}
+        run: |
+          npm install --legacy-peer-deps
+          if [ "$PARTES" = 1 ]; then python3 partes/aplica.py; fi
+          npm run www; du -sh www
       - run: npx cap add ios || true
       - run: npx cap sync ios
       - name: Ícone (Trovim evoluído, aprovado pelo Felipe 15/nov)

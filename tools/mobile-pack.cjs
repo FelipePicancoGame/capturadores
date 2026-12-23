@@ -39,6 +39,11 @@ function omit({rel, abs}) {
   if (tokens.has(stem)) return false;
   return createHash('sha256').update(fs.readFileSync(abs)).digest('hex') === audited[rel];
 }
+// PARTES=1 (so iPhone por enquanto): o que esta em tools/partes/partes.json fica fora do app e baixa
+// depois do site do jogo (app-ios/partes). Ver tools/partes/LEIA.md.
+const partes = process.env.PARTES === '1' && !full
+  ? new Map(JSON.parse(fs.readFileSync(path.join(root, 'tools/partes/partes.json'), 'utf8'))) : new Map();
+const depois = [];
 let saved = 0, bytes = 0, count = 0;
 fs.rmSync(output, {recursive:true, force:true});
 fs.mkdirSync(output);
@@ -47,10 +52,21 @@ for (const item of files) {
     saved += item.size;
     continue;
   }
+  if (partes.has(item.rel)) {
+    depois.push([item.rel, item.size, partes.get(item.rel)]);
+    continue;
+  }
   const dest = path.join(output, item.rel);
   fs.mkdirSync(path.dirname(dest), {recursive:true});
   fs.copyFileSync(item.abs, dest);
   bytes += item.size;
   count++;
 }
-console.log('www:', count, 'files,', bytes, 'bytes. Excluded:', files.length-count, 'files,', saved, 'bytes.');
+if (partes.size) {
+  const sha = process.env.GITHUB_SHA || 'main';
+  fs.writeFileSync(path.join(output, 'partes.json'), JSON.stringify({sha, bases: [
+    'https://felipepicancogame.github.io/capturadores',
+    'https://raw.githubusercontent.com/FelipePicancoGame/capturadores/' + sha], arquivos: depois}));
+  console.log('partes:', depois.length, 'files,', depois.reduce((t, f) => t + f[1], 0), 'bytes para baixar depois');
+}
+console.log('www:', count, 'files,', bytes, 'bytes. Excluded:', files.length-count-depois.length, 'files,', saved, 'bytes.');

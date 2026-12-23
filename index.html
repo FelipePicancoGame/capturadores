@@ -3871,7 +3871,7 @@ async function battle(foes,tr){
     await runTurn(pid);
     if(foe().hp>0&&me().hp>0)await stEnd();
     if(foe().hp<=0&&await foeFainted()){result='win';break;}
-    if(me().hp<=0&&!(await meFainted())){result='lose';break;}
+    if(me().hp<=0&&!(await meFainted())){if(await adBatRevive())continue;result='lose';break;}
   }
   party.forEach(m=>{delete m.st;delete m.stT;});
   if(result==='win'&&!tr||result==='win'&&tr)qEv('battle_win');if(result==='caught')qEv('catch');
@@ -8556,7 +8556,7 @@ function svUpdate(){const S=SV;if(!S||S.cards||S.paused||S.ask)return;S.t++;S.ti
     if(d<8){g.got=1;S.xp+=g.v*(S.xpMul||1)*(S.gemM||1);S.gemTot=(S.gemTot||0)+g.v;try{if(S.t%3===0)tone(1200+Math.random()*300,.03,'sine',.02);}catch(e){}}}
   S.gems=S.gems.filter(g=>!g.got&&g.t<3600);if(S.gems.length>140){const old=S.gems.splice(0,30),v=old.reduce((a,g)=>a+g.v,0),far=old[0];{const gm={x:far.x,y:far.y,v,t:0};try{svSolidPush(gm,7);}catch(er){}S.gems.push(gm);}}
   if(S.lv>=SVLVMAX)S.xp=Math.min(S.xp,S.need);if(S.xp>=S.need&&!S.cards&&S.lv<SVLVMAX){S.xp-=S.need;S.lv++;S.need=Math.round(4+S.lv*2.2+S.lv*S.lv*.12);if(S.lv>=SVLVMAX)S.banner={t:90,text:'NÍVEL MÁXIMO!',sub:'Suas cartas estão completas'};S.flash=.3;svOffer();try{tone([523,784,1047],.08);}catch(e){}}
-  if(P2.hp<=0&&S.revive>0){S.revive--;P2.hp=Math.round(P2.max*.5);P2.inv=120;S.banner={t:90,text:'SEGUNDA CHANCE!',sub:'Voltou com metade da vida'};S.flash=.4;svPart(P2.x,P2.y-6,'#7fe88a',20,{sp:2.4});}if(P2.hp<=0){P2.hp=0;const d=S.done;S.done=()=>{};d(S.obj&&S.obj.done?'win':'lose');}}
+  if(P2.hp<=0&&S.revive>0){S.revive--;P2.hp=Math.round(P2.max*.5);P2.inv=120;S.banner={t:90,text:'SEGUNDA CHANCE!',sub:'Voltou com metade da vida'};S.flash=.4;svPart(P2.x,P2.y-6,'#7fe88a',20,{sp:2.4});}if(P2.hp<=0&&window.CVREVIVE&&!S.revUsed&&!(S.obj&&S.obj.done)&&CVREVIVE.pode()){/* REVIVE23DEZ: a Horda também pergunta se quer continuar */S.revUsed=1;P2.hp=0;S.paused=true;CVREVIVE.pede(()=>{if(SV!==S)return;P2.hp=Math.round(P2.max*.5);P2.inv=150;S.paused=false;S.banner={t:90,text:'CONTINUOU!',sub:'Voltou com metade da vida'};S.flash=.4;},()=>{if(SV!==S)return;S.paused=false;const d=S.done;S.done=()=>{};d('lose');});return;}if(P2.hp<=0){P2.hp=0;const d=S.done;S.done=()=>{};d(S.obj&&S.obj.done?'win':'lose');}}
 let SVTEX=null;
 function bakeSvGround(){const N=192,cv=document.createElement('canvas');cv.width=N;cv.height=N;const x=cv.getContext('2d');const prev=b;b=x;let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
   const wrap=(f,px0,py0)=>{for(const ox of [-N,0,N])for(const oy of [-N,0,N])f(px0+ox,py0+oy);};
@@ -9296,6 +9296,7 @@ m3End=async function(){const S=M3,st=m3Stars(),P=m3St(),win=S.won;let coins=0;if
   const art=m3cOn()&&m3cArt(win?'vitoria':'derrota');
   if(art){S.endP={win,st,t:0,lines:win?[`${S.score} pontos`+(S.bonus?` (bônus ${S.bonus})`:''),`+${coins} moedas`]:[why,'Tente de novo!']};if(win){const G2=m3Geo();for(let i=0;i<5;i++)m3cSheet('fx_confete',G2.x0+G2.bw*(.15+.175*i),G2.y0+G2.bh*(.2+(i%2)*.25),G2.ts*3,i*6);}await new Promise(r=>setTimeout(r,900));}
   const _tp=(typeof m3hTipo==='function')?m3hTipo():null,_mot=_tp==='cerco'?((S.press||0)>=1?'A horda chegou!':'O tempo acabou!'):_tp==='resgate'?'O tempo acabou!':'Acabaram as jogadas!';/* COM04_19NOV: o motivo certo (tempo, horda ou jogadas) */const q=win?`Fase ${S.lv} completa! ${'⭐'.repeat(Math.max(1,st))}  ${S.score} pontos${S.bonus?` (bônus ${S.bonus} pelas jogadas que sobraram)`:''}  +${coins} moedas`:`${_mot} ${why}`;
+  await adFim(0,win?coins:0);/* ADSTODOS23DEZ */
   const j=await choose(win?['PRÓXIMA FASE','SAIR']:['TENTAR DE NOVO','SAIR'],art?{noCancel:true,cadAsk:{q:win?'Vamos pra próxima fase?':'Quer tentar de novo?',bot:1,row:1,nf:1,cols:['#1f7a3a','#8a2f2f']}}:{cadAsk:{q,nf:1,cols:['#1f7a3a','#8a2f2f']},noCancel:true});
   if(j===0){if(!(await enPay())){const d=S.done;S.done=null;if(d)d();return;}m3New(win?S.lv+1:S.lv);m3Intro();return;}const d=S.done;S.done=null;if(d)d();};
 /* 28/out 17h43 (Felipe): "quando eu combino 4 ... já consigo usar aquele monstrinho como poder", com a magia do monstrinho.
@@ -9494,8 +9495,8 @@ async function endlPlay(key){const E=endlSt(key),n=E.n,i=STGT-5+((n-1)%5)/* repe
   try{await ({wall:wallMode,td:towerMode,surv:survMode,arena:arenaStage})[key]();}finally{STG=null;}
   const R=STGRES;STGRES=null;if(!R)return null;
   if(R.win){const rec=n>E.best;E.best=Math.max(E.best,n);E.n=n+1;const g=3+(n%5===0?10:0),c=40+5*n;addGems(g);flags.coins=(flags.coins||0)+c;try{ecoWeek();}catch(e){}saveGame();tone([523,659,784,1047],.08);
-    await say(en?`STAGE ${45+n} CLEARED!${rec?' NEW RECORD!':''} +${g} ${g>1?'crystals':'crystal'} 💎 and +${c} coins.`:`FASE ${45+n} VENCIDA!${rec?' RECORDE NOVO!':''} +${g} ${g>1?'cristais':'cristal'} 💎 e +${c} moedas.`);}
-  else{saveGame();await say(en?`Not this time! Stage ${45+n} is waiting for you. Make your team stronger and try again.`:`Não foi dessa vez! A fase ${45+n} fica esperando. Deixe o time mais forte e tente de novo.`);}
+    await say(en?`STAGE ${45+n} CLEARED!${rec?' NEW RECORD!':''} +${g} ${g>1?'crystals':'crystal'} 💎 and +${c} coins.`:`FASE ${45+n} VENCIDA!${rec?' RECORDE NOVO!':''} +${g} ${g>1?'cristais':'cristal'} 💎 e +${c} moedas.`);await adFim(g,c);}
+  else{saveGame();await adFim(0,0);await say(en?`Not this time! Stage ${45+n} is waiting for you. Make your team stronger and try again.`:`Não foi dessa vez! A fase ${45+n} fica esperando. Deixe o time mais forte e tente de novo.`);}
   return !!R.win;}
 async function endlLoop(key){for(let k=0;k<999;k++){const w=await endlPlay(key);if(w===null)return;const en=window.CVLANG==='en',E=endlSt(key);
   const k2=await choose([w?(en?`STAGE ${45+E.n}`:`FASE ${45+E.n}`):(en?'TRY AGAIN':'TENTAR DE NOVO'),en?'STAGE MAP':'MAPA DE FASES'],{noCancel:true,cadAsk:{q:w?(en?'Keep going in the endless challenge?':'Continuar no desafio sem fim?'):(en?'Want to try again?':'Quer tentar de novo?'),nf:1,cols:['#1f7a3a','#6a6488']}});if(k2!==0)return;}}
@@ -18216,16 +18217,19 @@ if(window.CVNATIVO){try{document.documentElement.classList.add('cvnativo');}catc
   /* PREMIO22DEZ (Felipe 22/dez: 'cliquei e assisti o ad e nada aconteceu'): o AdMob entrega o prêmio no MEIO do vídeo, com o anúncio ainda na tela; o aviso do jogo aparecia atrás e sumia. E se o vídeo era fechado antes, a resposta nunca vinha e o botão morria até reabrir o app.
      Agora: o prêmio é guardado na hora em que o AdMob entrega, mas ver() só responde quando o anúncio FECHA; fechar antes ou falhar também responde. */
   let AT=null;
-  function fim(ok,msg){const t=AT;if(!t)return;AT=null;window.__adVid=0;clearInterval(t.tm);carrega();if(!ok&&msg){try{rwToast(msg);}catch(_){}}t.res(ok);}
+  function fim(ok,msg){const t=AT;if(!t)return;AT=null;window.__adVid=0;if(ok)window.__adUlt=Date.now();clearInterval(t.tm);carrega();if(!ok&&msg){try{rwToast(msg);}catch(_){}}t.res(ok);}
   function ganhou(){const t=AT;if(!t||t.ok)return;t.ok=1;t.q=Date.now();try{t.conta();}catch(_){}}
   const semv=()=>en()?'Video not available now.':'Vídeo indisponível agora.';
-  function ouve(){try{A.addListener('onRewardedVideoAdShowed',()=>{if(AT)AT.viu=1;});A.addListener('onRewardedVideoAdReward',ganhou);A.addListener('onRewardedVideoAdFailedToShow',()=>fim(false,semv()));
+  function ouve(){try{A.addListener('interstitialAdDismissed',ifim);A.addListener('interstitialAdFailedToShow',ifim);A.addListener('onRewardedVideoAdShowed',()=>{if(AT)AT.viu=1;});A.addListener('onRewardedVideoAdReward',ganhou);A.addListener('onRewardedVideoAdFailedToShow',()=>fim(false,semv()));
     A.addListener('onRewardedVideoAdDismissed',()=>{const t=AT;if(t)setTimeout(()=>{if(AT===t)fim(!!t.ok,en()?'Video closed early: no prize this time.':'Vídeo fechado antes do fim: sem prêmio desta vez.');},700);});}catch(_){}}
   function mostra(conta){window.__adVid=1;return new Promise(res=>{const t=AT={res,conta,ok:0,viu:0,i:Date.now()};
     t.tm=setInterval(()=>{if(AT!==t)return clearInterval(t.tm);const n=Date.now();if(!t.viu&&!t.ok&&n-t.i>15e3)fim(false,semv());else if(t.ok&&n-t.q>120e3)fim(true);},1000);
     Promise.resolve().then(()=>A.showRewardVideoAd()).then(()=>{if(AT===t)ganhou();}).catch(()=>{if(AT===t)fim(!!t.ok,semv());});});}
-  /* ENTREFASES15NOV: anúncio entre fases — a cada 3 fases jogadas, no mínimo 4 min entre um e outro, nunca nos 10 primeiros minutos da sessão e nunca pra quem já comprou algo */
-  window.CVINTER={talvez:async()=>{try{ifases++;if(!A||!ipronto)return;if(flags.unl&&flags.unl.semads)return;if(Date.now()-t0<10*60e3||Date.now()-iult<4*60e3||ifases%3)return;ipronto=false;iult=Date.now();await A.showInterstitial();}catch(_){}finally{if(A&&!ipronto)carregaI();}}};
+  /* ENTREFASES15NOV, refeito em 23/dez (Felipe: 'coloca anúncio em todos os modos de jogo'): anúncio entre partidas em TODOS os modos — a cada 2 partidas, no mínimo 3 min entre um e outro, nunca nos 3 primeiros minutos da sessão nem nas 4 primeiras partidas da vida, nunca logo depois de um vídeo com prêmio, e nunca pra quem comprou SEM ANÚNCIOS. O jogo espera o anúncio fechar e a música para. */
+  let ires=null;const ifim=()=>{const f=ires;if(f){ires=null;window.__adVid=0;f();}};
+  window.CVINTER={talvez:async()=>{try{ifases++;flags.adN=(flags.adN||0)+1;if(!A||!ipronto||AT||ires)return false;if(flags.unl&&flags.unl.semads)return false;if(flags.adN<=4||Date.now()-t0<3*60e3||Date.now()-Math.max(iult,window.__adUlt||0)<3*60e3||ifases<2)return false;
+    ipronto=false;ifases=0;iult=Date.now();window.__adVid=1;const p=new Promise(z=>{ires=z;setTimeout(()=>{if(ires===z)ifim();},90e3);});
+    try{await A.showInterstitial();}catch(_){ifim();return false;}await p;return true;}catch(_){ifim();return false;}finally{if(A&&!ipronto)carregaI();}}};
   /* BAUVIDEO15NOV: baú grátis a cada 4 horas, abre com vídeo (botão 🎁 embaixo da LOJA no mapa) */
   const BAUH=4*3600e3;let bt=null;
   setInterval(()=>{try{const ok=typeof G!=='undefined'&&G.mode==='world'&&!(typeof ui!=='undefined'&&ui.length)&&!document.getElementById('ljBox')&&window.CVVIDEO.pode()&&Date.now()-(flags.bauVid||0)>=BAUH;const L=typeof CAD!=='undefined'&&CAD.E&&CAD.E.loja;
@@ -19951,6 +19955,25 @@ function grpChecaLoop(){setTimeout(async()=>{try{const g=GRPMEM.grupo;if(g&&!GRP
     if(h&&h.tid===tid&&!grpEmJogo()){if(r&&r.k==='grpst'){if(r.on){h.f=0;h.on=1;}else{const nm=h.nome||(en?'Your friend':'Seu amigo');grpSair();rwToast(en?`${nm} is no longer in the group.`:`${nm} não está mais no grupo.`);}}
       else{h.f=(h.f||0)+1;h.on=0;if(h.f>=(window.__GRPFALHAS||6)){const nm=h.nome||(en?'Your friend':'Seu amigo');grpSair();rwToast(en?`${nm} closed the game. The group ended.`:`${nm} fechou o jogo. O grupo acabou.`);}}}}}catch(e){}finally{GRPCHK=0;grpChecaLoop();}},window.__GRPCHKMS||20000);}
 grpChecaLoop();
+/* ADSTODOS23DEZ (Felipe 23/dez: 'antes coloca anúncio em todos os modos de jogo'):
+   adFim(cristais, moedas) = fim de partida: oferece dobrar o prêmio com vídeo e, se a pessoa não quis, pode mostrar o anúncio entre partidas (regra no CVINTER).
+   Muralha, Torres, Horda e Arena (fases): já faziam isso no fim da fase. Aqui entram Combina, Sem fim, Batalha, Expedição, missões, Arena livre e os jogos com amigos. */
+async function adFim(g,c){try{if((g>0||c>0)&&window.CVVIDEO&&CVVIDEO.pode()&&!CVVIDEO.vip()){const en=window.CVLANG==='en',q=(g?`+${g} 💎 · `:'')+`+${c} `+(en?'coins':'moedas');
+    const k=await choose([en?'📺 VIDEO: DOUBLE PRIZE':'📺 VÍDEO: DOBRAR PRÊMIO',en?'NO, THANKS':'NÃO, OBRIGADO'],{noCancel:true,cadAsk:{q:(en?'Double your prize: ':'Dobre o prêmio: ')+q,nf:1,cols:['#b0601a','#5a5470']}});
+    if(k===0&&await CVVIDEO.ver(()=>{if(g)addGems(g);flags.coins=(flags.coins||0)+c;saveGame();})){try{rwToast((en?'Prize doubled! ':'Prêmio dobrado! ')+q);}catch(_){}return;}}
+  if(window.CVINTER)await CVINTER.talvez();}catch(e){}}
+async function adBatRevive(){try{if(!B||B.revUsed||!window.CVREVIVE||!CVREVIVE.pode())return false;B.revUsed=1;const ok=await new Promise(z=>CVREVIVE.pede(()=>z(true),()=>z(false)));if(!ok||!B)return false;
+  party.forEach(m=>{m.hp=Math.max(m.hp,Math.ceil(stats(m).hp*.5));m.dhp=m.hp;delete m.st;delete m.stT;});B.hideP=true;B.pi=0;B.stage.p=0;B.pOff=0;await wait(8);B.hideP=false;saveGame();await say(window.CVLANG==='en'?`Your team is back on its feet! Go, ${nm(me())}!`:`O time se levantou! Vai, ${nm(me())}!`);return true;}catch(e){return false;}}
+let ADMIS=0;
+{const _b=battle;battle=async function(foes,tr){const c0=flags.coins||0,r=await _b.apply(this,arguments);if(!ADMIS&&(r==='win'||r==='caught'||r==='lose')){const c=r==='win'&&tr?Math.max(0,(flags.coins||0)-c0):0;await adFim(0,c);}return r;};}
+{const _m=msRun;msRun=async function(){const c0=flags.coins||0,g0=flags.gems||0;let r;ADMIS++;try{r=await _m.apply(this,arguments);}finally{ADMIS--;}if(!ADMIS&&((flags.coins||0)>c0||(flags.gems||0)>g0))await adFim(0,0);return r;};}
+{const _x=expedition;expedition=async function(){const r=await _x.apply(this,arguments);await adFim(0,0);return r;};}
+{const _a=arEnd;arEnd=async function(){const A=AR,livre=A&&!A.over&&!A.mp&&!A.goal,r=await _a.apply(this,arguments);if(livre&&A.over)setTimeout(()=>{if(AR===A&&window.CVINTER)CVINTER.talvez();},1800);return r;};}
+/* com amigos: só depois que a sala acabou e ninguém está chamando de novo, pra um anúncio não deixar o parceiro esperando */
+let ADNOVO=0;{const _g=grpDeNovo;grpDeNovo=function(){ADNOVO=Date.now();return _g.apply(this,arguments);};}
+function adAmigo(c0,g0){const t=Date.now();setTimeout(async()=>{try{if(ADNOVO>=t-15000||DUOH||DUOG||(AR&&AR.mp&&!AR.over)||ui.length||(GRPMEM.out&&Date.now()-GRPMEM.out.t<45000)||['wall','td','surv','match','battle'].includes(G.mode))return;await adFim(Math.max(0,(flags.gems||0)-g0),Math.max(0,(flags.coins||0)-c0));}catch(e){}},3500);}
+for(const k of ['duoHostRun','duoGuestRun','arMpRun']){const f=k==='duoHostRun'?duoHostRun:k==='duoGuestRun'?duoGuestRun:arMpRun,n=async function(){const c=flags.coins||0,g=flags.gems||0;try{return await f.apply(this,arguments);}finally{adAmigo(c,g);}};if(k==='duoHostRun')duoHostRun=n;else if(k==='duoGuestRun')duoGuestRun=n;else arMpRun=n;}
+/* /ADSTODOS23DEZ */
 /* abrir a sala com o grupo ativo: chama o amigo sozinho */
 function grpChamaAuto(){try{const g=GRPMEM.grupo;if(!g||!duoNoApp())return 0;if(GRPDN&&Date.now()-GRPDN<70000)return 0;if(Date.now()-(GRPMEM.acc||0)<30000)return 0;if(ARINVP||/(dupla|arconv-(coop|pvp))-[A-Za-z]{4}/.test(location.hash||''))return 0;const o=GRPMEM.out;if(o&&Date.now()-o.t<8000)return 0;return parseInt(g.tid,10)||0;}catch(e){return 0;}}
 {const _dl=duoLobby;duoLobby=async function(){const tid=grpChamaAuto();if(tid)setTimeout(()=>{try{const b=document.getElementById('duoBox'),ini=document.getElementById('duoIni');if(!b||b.hidden||!ini||ini.hidden||DUOH||DUOG||!grpAtivo(tid)||!grpChamaAuto())return;try{window.__EV&&__EV('grupo: chamando o amigo sozinho (muralha)');}catch(_){}amgConvidar(tid);}catch(e){}},1300);return _dl.apply(this,arguments);};}

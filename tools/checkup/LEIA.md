@@ -8,3 +8,8 @@
 - `probe.js`: `VW=393 VH=793 node probe.js <pt|en> passos.json` — passos `[[nome,código,espera]]`, nome com `_` não tira foto; fotos em out/probe.
 - `mkaudit.sh`: monta o audit.html (nunca commitar).
 - Ordem do check-up: reports do dia → artes do Drive do dia → alinhamentos → telas PT/EN → relatório (ver claude/CHECKUP_GERAL_LISTA.md no projeto).
+
+## Medidor de monstrinhos (22/dez)
+- `node medmon.js <pasta>` desenha os 75 monstrinhos com o próprio `monAnimDraw`, nas 8 direções + costas, parado/andar/ataque/dano, e grava uma folha por monstrinho + `med.json` (pé, tamanho, centro).
+- `python3 medmon_ana.py <pasta>` lista o que está fora (tamanho, pé flutuando, sem desenho); `python3 medmon_folhas.py <pasta>` monta as folhas-resumo.
+- Régua = altura do retrato oficial. A correção fica no bloco MONST22DEZ do index.html (tabela AJ).

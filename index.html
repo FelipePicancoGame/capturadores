@@ -7490,12 +7490,12 @@ const TDTODAS=20;
     if(T.fpad){fpadDraw(T,t);return;}
     const g=gems(),en=window.CVLANG==='en';b.fillStyle='rgba(12,10,26,.92)';b.fillRect(0,252,180,26);
     const can=g>=TDTODAS;rrect(14,256,74,18,5,can?'#7a3ad8':'#5a5070',false);T_(en?'ALL':'TODAS',51,257.6,5.6,'center',C.white,70,C.ink);T_(TDTODAS+'💎',51,265,5.2,'center','#f0e0ff',70,C.ink);
-    const on=fpadCan(T),pu=on?Math.sin(t/9)*.5:0,left=fpadMax(T)-(T.fpadUsed||0);rrect(92-pu,256-pu,74+pu*2,18+pu*2,5,on?'#2f9f4c':'#3d5a44',false);T_(en?'ALL':'TODAS',129,257.6,5.6,'center',C.white,70,C.ink);T_(left<=0?'✓':((en?(fpadPago()?'📺 VIDEO':'📺 30s AD'):'📺 ANÚNCIO')+(fpadMax(T)>1?' '+left:'')),129,265,5.2,'center','#dcffe0',70,C.ink);
+    if(window.CVVIDEO){const on=fpadCan(T),pu=on?Math.sin(t/9)*.5:0,left=fpadMax(T)-(T.fpadUsed||0);rrect(92-pu,256-pu,74+pu*2,18+pu*2,5,on?'#2f9f4c':'#3d5a44',false);T_(en?'ALL':'TODAS',129,257.6,5.6,'center',C.white,70,C.ink);T_(left<=0?'✓':((en?'📺 VIDEO':'📺 ANÚNCIO')+(fpadMax(T)>1?' '+left:'')),129,265,5.2,'center','#dcffe0',70,C.ink);}
     T_('💎 '+g,174,4,6.5,'right','#e8d8ff',40,C.ink);}catch(e){}};
   const P=tdCardsTap;tdCardsTap=function(x,y){const T=TD,cs=T&&T.cards;if(!cs)return P.apply(this,arguments);
     if(T.fpad){if(fpadLeft(T)<=0){if(x>=18&&x<=162&&y>=230&&y<=260)fpadDone(T);}else if(x>=53&&x<=127&&y>=258&&y<=278){T.fpad=null;try{vozPara();}catch(e){}}return true;}
     if(y>=252&&y<=278){if(x>=12&&x<=90){if(gems()<TDTODAS){try{tone([300,240],.06,'square',.03);tdPop(90,240,(window.CVLANG==='en'?'Need ':'Faltam ')+(TDTODAS-gems())+'💎','#ff9a8a',9);}catch(e){}return true;}flags.gems=gems()-TDTODAS;try{saveGame();}catch(e){}tdTakeAll(T,cs);return true;}
-      if(x>=90&&x<=168){if(fpadCan(T))fpadStart(T);return true;}return true;}
+      if(x>=90&&x<=168){fpadToca(T);return true;}return true;}
     return P.apply(this,arguments);};})();
 /* Torres: VENDER torres e energia que voa até o contador (inspirado nos tower defense clássicos: moedas voam pro placar e torres podem ser vendidas) */
 function tdSellVal(t){return Math.max(10,Math.round((t.spent||50)*.6));}
@@ -17188,7 +17188,7 @@ function mcDrawCardsUI(w,t){const cs=w.cards;if(!cs||w.duo||w.duoG)return;
   /* botões: +1 CARTA e LEVAR 2 (a TROCAR já existe no lugar dela) */
   const g=gems(),y=MCBY,bh=13;/* FPAD10NOV: 4 botões em 2 linhas (o 4º é o anúncio de exercício da FPimpulse) */const B=[['mais',['+1 CARTA',`${mcPrice('mais')}💎`],2,42,!(cs.mais||cs.opts.length>=4)],['dois',cs.dois?(cs.doisFeito?['LEVOU','✓']:['ESCOLHA','2!']):['LEVAR 2',`${mcPrice('dois')}💎`],47,42,!cs.dois],['tres',['TODAS',`${mcPrice('tres')}💎`],92,42,!cs.dois]];/* TODAS08NOV (Felipe: 'coloca a opção de pegar as 3 cartas por custo de cristais') */
   w._mcHits=[];for(const [k,txt,x,bw,on] of B){const can=on&&g>=mcPrice(k);rrect(x,y,bw,bh,5,on?(can?'#7a3ad8':'#5a5070'):'#2f9f4c',false);T(txt[0],x+bw/2,y+1.2,5.4,'center',C.white,bw-4,C.ink);T(txt[1],x+bw/2,y+6.9,5,'center','#f0e0ff',bw-4,C.ink);if(on)w._mcHits.push([k,x,y,bw,bh]);}
-  {const on=typeof fpadCan==='function'&&fpadCan(w),pu=on?Math.sin(t/9)*.5:0;rrect(137-pu,y-pu,41+pu*2,bh+pu*2,5,on?'#2f9f4c':'#3d5a44',false);T(tr('TODAS'),157.5,y+1.2,5.4,'center',C.white,37,C.ink);T((w.fpadUsed||0)>=fpadMax(w)?'✓':((window.CVLANG==='en'?(fpadPago()?'📺 VIDEO':'📺 30s AD'):'📺 ANÚNCIO')+(fpadMax(w)>1?' '+(fpadMax(w)-(w.fpadUsed||0)):'')),157.5,y+6.9,5,'center','#dcffe0',37,C.ink);}
+  if(window.CVVIDEO){const on=typeof fpadCan==='function'&&fpadCan(w),pu=on?Math.sin(t/9)*.5:0;rrect(137-pu,y-pu,41+pu*2,bh+pu*2,5,on?'#2f9f4c':'#3d5a44',false);T(tr('TODAS'),157.5,y+1.2,5.4,'center',C.white,37,C.ink);T((w.fpadUsed||0)>=fpadMax(w)?'✓':((window.CVLANG==='en'?'📺 VIDEO':'📺 ANÚNCIO')+(fpadMax(w)>1?' '+(fpadMax(w)-(w.fpadUsed||0)):'')),157.5,y+6.9,5,'center','#dcffe0',37,C.ink);}
   T(`💎 ${g}`,174,4,6.5,'right','#e8d8ff',40,C.ink);}
 /* toques: cartas com 4 opções e os botões novos */
 (function(){const P=wTap;wTap=function(x,y){const w=WL;if(w&&w.cards&&!w.duo&&!w.duoG){const cs=w.cards;
@@ -17207,9 +17207,15 @@ try{Object.assign(window.CVEN=window.CVEN||{},{'+1 CARTA':'+1 CARD','LEVAR 2':'T
 const FPAD_EX=[['AGACHAMENTOS','SQUATS'],['FLEXÕES','PUSH-UPS'],['POLICHINELOS','JUMPING JACKS']],FPAD_S=30;
 const FPAD_IMG={};setTimeout(()=>{try{fpadImg('assets/fpad/simbolo.png');}catch(e){}},6000);function fpadImg(src){let im=FPAD_IMG[src];if(!im){im=new Image();im.decoding='async';im.src=src;FPAD_IMG[src]=im;}return im.complete&&im.naturalWidth?im:null;}
 function fpadL(pt,en){return window.CVLANG==='en'?en:pt;}
-/* ANUNCIO2_11NOV (Felipe: 'nas fases difíceis tem que assistir 1 ou 2 comerciais'): 2 anúncios por partida nas 2 fases antes/no chefe, 1 nas outras */function fpadMax(w){try{return STG&&(STG.mode==='wall'||STG.mode==='td')&&STG.i!=null&&STG.i%5>=3?2:1;}catch(e){return 1;}}function fpadCan(w){const cs=w&&w.cards;return !!(cs&&!w.duo&&!w.duoG&&!cs.dois&&(w.fpadUsed||0)<fpadMax(w)&&!w.fpad&&cs.opts.length>1);}
-/* PAGO22DEZ (Felipe 22/dez: 'dentro do jogo muralha e outros ainda não aparece ad, só aquele da Fpimpulse'): no app, os botões 📺 de TODOS os jogos usam o vídeo do AdMob (que paga); o exercício da FPimpulse fica de reserva pra quando não há vídeo carregado. #pago0 volta ao de antes. */
-function fpadPago(){try{return !!(window.CVVIDEO&&CVVIDEO.pode()&&!/[?#&]pago0/.test(location.href));}catch(e){return false;}}
+/* ANUNCIO2_11NOV (Felipe: 'nas fases difíceis tem que assistir 1 ou 2 comerciais'): 2 anúncios por partida nas 2 fases antes/no chefe, 1 nas outras */function fpadMax(w){try{return STG&&(STG.mode==='wall'||STG.mode==='td')&&STG.i!=null&&STG.i%5>=3?2:1;}catch(e){return 1;}}function fpadCan(w){const cs=w&&w.cards;return !!(cs&&fpadPago()&&!w.duo&&!w.duoG&&!cs.dois&&(w.fpadUsed||0)<fpadMax(w)&&!w.fpad&&cs.opts.length>1);}
+/* PAGO22DEZ (Felipe 22/dez: 'dentro do jogo muralha e outros ainda não aparece ad, só aquele da Fpimpulse'): no app, os botões 📺 de TODOS os jogos usam o vídeo do AdMob (que paga); o exercício da FPimpulse não aparece mais como anúncio em jogo nenhum (Felipe 22/dez 21h44: 'tira todos os anúncios da FP Impulse e coloca anúncios pagos'). Sem vídeo carregado, o botão fica apagado/some; no site (sem AdMob) não aparece. O exercício só existe no botão 💪 do mapa (EXGEMA22DEZ). */
+function fpadPago(){try{return !!(window.CVVIDEO&&CVVIDEO.pode());}catch(e){return false;}}
+function fpadToca(w){if(fpadCan(w))return fpadStart(w);if(window.CVVIDEO&&!fpadPago()&&w&&w.cards&&(w.fpadUsed||0)<fpadMax(w))rwToast(window.CVLANG==='en'?'Video is loading, try again in a moment.':'O vídeo está carregando, tente daqui a pouco.');}
+/* pergunta com vídeo pago e/ou cristais (Felipe 22/dez: 'adiciona também usar os cristais'): devolve true se a pessoa ganhou a ajuda */
+async function ajudaPaga(q,rot,gem){const en=window.CVLANG==='en',NO=en?'NO, THANKS':'NÃO, OBRIGADO';for(let k=0;k<6;k++){const v=fpadPago(),o=[];if(v)o.push(rot+' · '+fpadRot());if(gem&&gems()>=gem)o.push(rot+' · '+gem+' 💎');if(!o.length)return false;o.push(NO);
+  const j=await choose(o,{cadAsk:{q,nf:1,cols:o.map(x=>x===NO?'#8a2f2f':/💎/.test(x)?'#7a3ad8':'#1f7a3a')},noCancel:true});if(o[j]===NO||o[j]==null)return false;
+  if(/💎/.test(o[j])){if(gems()<gem)continue;flags.gems=gems()-gem;try{saveGame();}catch(e){}return true;}
+  if(await fpadDomRun())return true;}return false;}
 function fpadRot(){const en=window.CVLANG==='en';return fpadPago()?(CVVIDEO.vip()?(en?'⭐ FREE':'⭐ GRÁTIS'):(en?'📺 VIDEO':'📺 VÍDEO')):(en?'30s EXERCISE':'EXERCÍCIO 30s');}
 function fpadStart(w){if(fpadPago()){const A=w.fpad={t0:performance.now(),vid:1,cs:w.cards,ct:w.cards.t||0,ex:FPAD_EX[0],exi:0,vz:{}};CVVIDEO.ver().then(ok=>{if(w.fpad!==A)return;if(ok&&w.cards===A.cs)fpadDone(w);else w.fpad=null;});return;}window.__fpadAlvo=w;const n=flags.fpadN||0;w.fpad={t0:performance.now(),ex:FPAD_EX[n%FPAD_EX.length],exi:n%FPAD_EX.length,cs:w.cards,ct:w.cards.t||0,vz:{}};flags.fpadN=n+1;/* AJUDAFIM19NOV (auditoria Muralha): a ajuda só conta como usada quando o prêmio é entregue (fechar antes não gasta) */try{tone([523,659,784],.06);}catch(e){}try{saveGame();}catch(e){}}
 /* FPADVOZ10NOV: voz do Felipe (ElevenLabs "Felipe P") — abertura, contagem 1..8 no ritmo do exercício (a cada 2,4s) e "Muito bem!".
@@ -17252,7 +17258,7 @@ function fpadDraw(w,t){const A=w.fpad;if(!A)return;if(w.cards!==A.cs){w.fpad=nul
     if(w.fpad){fpadDraw(w,t);return;}
     }catch(e){}};
   const P=wTap;wTap=function(x,y){const w=WL;if(w&&w.fpad){if(fpadLeft(w)<=0){if(x>=18&&x<=162&&y>=230&&y<=260)fpadDone(w);}else if(x>=53&&x<=127&&y>=258&&y<=278){w.fpad=null;try{vozPara();}catch(e){}}return;}
-    if(w&&w.cards&&!w.duo&&!w.duoG&&x>=136&&x<=179&&y>=MCBY&&y<=MCBY+13){if(fpadCan(w))fpadStart(w);return;}
+    if(w&&w.cards&&!w.duo&&!w.duoG&&x>=136&&x<=179&&y>=MCBY&&y<=MCBY+13){fpadToca(w);return;}
     return P.apply(this,arguments);};})();
 /* /FPAD10NOV */
 
@@ -17754,7 +17760,7 @@ Object.assign(window.CVEN=window.CVEN||{},{'Limite de moedas do dia':'Daily coin
    Prêmio de cada modo (estudo da Estatística 10/nov): ARENA +200 de mana na onda do chefe · COMBINA +5 jogadas (resgate +15s, cerco empurra a horda) ao perder ·
    HORDA leva todas as cartas · EXPEDIÇÃO dobra a coleta de quando você esteve fora (respeitando os limites do dia). 1 vez por partida. */
 let FPADON=null;
-async function fpadDomRun(pPt,pEn){if(FPADON)return false;if(fpadPago()){FPADON={vid:1};let ok=false;try{ok=await CVVIDEO.ver();}catch(e){}FPADON=null;return !!ok;}return fpadDomEx(pPt,pEn);}
+async function fpadDomRun(pPt,pEn){if(FPADON)return false;if(fpadPago()){FPADON={vid:1};let ok=false;try{ok=await CVVIDEO.ver();}catch(e){}FPADON=null;return !!ok;}return false;}
 function fpadDomEx(pPt,pEn){return new Promise(res=>{
   if(FPADON){res(false);return;}const n=flags.fpadN||0,exi=n%FPAD_EX.length,ex=FPAD_EX[exi];flags.fpadN=n+1;try{saveGame();}catch(e){}
   const A={t0:performance.now(),vz:{},exi},en=window.CVLANG==='en',L=(a,b)=>en?b:a;
@@ -17801,24 +17807,24 @@ setInterval(()=>{try{
   if(FPADON){fpadPill(null);return;}
   /* ARENA (fases solo): na onda do chefe → +200 de mana */
   const A=typeof AR!=='undefined'?AR:null;
-  if(A&&!A.over&&!A.result&&A.stgI>=0&&!A.mp&&A.wi&&A.wi.boss&&!A.bossDone&&!A.fpadUsed&&G.mode!=='world'){
+  if(A&&!A.over&&!A.result&&A.stgI>=0&&!A.mp&&A.wi&&A.wi.boss&&!A.bossDone&&!A.fpadUsed&&fpadPago()&&G.mode!=='world'){
     fpadPill('ar'+A.wave,'+200 MANA · '+fpadRot().replace('📺 ',''),'+200 MANA · '+fpadRot().replace('📺 ',''),.2,()=>{if(AR!==A)return;A.fpadUsed=1;fpadDomRun('+200 MANA','+200 MANA').then(ok=>{if(ok&&AR===A&&!A.over){A.mana+=200;A.ann={t:0,txt:window.CVLANG==='en'?'+200 MANA!':'+200 DE MANA!'};try{tone([523,659,784,1047],.08);}catch(e){}}});});return;}
   /* HORDA: escolha de cartas → leva todas */
   const S=typeof SV!=='undefined'?SV:null,cs=S&&S.cards;
-  if(S&&cs&&G.mode==='surv'&&!(cs.chest>1)&&cs.opts&&cs.opts.length>1&&!S.fpadUsed&&!S.ask){/* PILULAMUNDO11NOV (Felipe: 'botão de exercício tá na frente' no mapa): só aparece dentro da Horda */
+  if(S&&cs&&G.mode==='surv'&&!(cs.chest>1)&&cs.opts&&cs.opts.length>1&&!S.fpadUsed&&fpadPago()&&!S.ask){/* PILULAMUNDO11NOV (Felipe: 'botão de exercício tá na frente' no mapa): só aparece dentro da Horda */
     fpadPill('sv'+S.t,'TODAS AS CARTAS · '+fpadRot().replace('📺 ',''),'ALL CARDS · '+fpadRot().replace('📺 ',''),.78,()=>{if(SV!==S||S.cards!==cs)return;S.fpadUsed=1;fpadDomRun('TODAS AS CARTAS','ALL CARDS').then(ok=>{if(ok&&SV===S&&S.cards===cs){cs.chest=cs.opts.length;let g=0;while(SV===S&&S.cards===cs&&cs.opts.length&&g++<20)svPick(0);S.banner={t:70,text:window.CVLANG==='en'?'TOOK ALL CARDS!':'LEVOU TODAS AS CARTAS!'};}});});return;}
   fpadPill(null);}catch(e){}},250);
 /* COMBINA: ao perder, +5 jogadas (resgate +15s, cerco empurra a horda) */
 {const _e=m3End;m3End=async function(){const S=M3;
   if(S&&!S.won&&!S.fpadUsed&&!FPADON&&S.lv>=2){S.fpadUsed=1;const t=typeof m3hTipo==='function'?m3hTipo():null,en=window.CVLANG==='en';
     const pr=t==='resgate'?['+15 SEGUNDOS','+15 SECONDS']:t==='cerco'?['HORDA EMPURRADA','HORDE PUSHED BACK']:['+5 JOGADAS','+5 MOVES'];
-    const j=await choose([(en?pr[1]:pr[0])+' · '+fpadRot(),en?'NO, THANKS':'NÃO, OBRIGADO'],{cadAsk:{q:fpadPago()?(en?'So close! Keep playing?':'Quase! Quer continuar jogando?'):(en?'So close! Do a 30s exercise break and keep playing?':'Quase! Faça 30s de exercício e continue jogando?'),nf:1,cols:['#1f7a3a','#8a2f2f']},noCancel:true});
-    if(j===0&&M3===S&&await fpadDomRun(pr[0],pr[1])&&M3===S){
+    const ok=await ajudaPaga(en?'So close! Keep playing?':'Quase! Quer continuar jogando?',en?pr[1]:pr[0],CVREVIVE.G);
+    if(ok&&M3===S){
       if(t==='resgate'){S.tl=(S.tl||0)+15;S.hlose=0;S.moves=999;}else if(t==='cerco'){S.press=Math.min(S.press||0,.45);S.hlose=0;S.moves=999;}else S.moves=(S.moves||0)+5;
       S.ending=0;S.fin=0;if(S.phase!=='idle')S.phase='idle';try{m3Pop(W/2,112,en?pr[1]+'!':pr[0]+'!','#7cf08a',9);tone([523,659,784,1047],.08);}catch(e){}return;}}
   return _e.apply(this,arguments);};}
 /* EXPEDIÇÃO: dobrar a coleta de quando você esteve fora */
-async function fpadExpDobro(coins,xp){if(FPADON||!(coins>0||xp>0))return;const en=window.CVLANG==='en';/* EXP07_19NOV: calcula antes quanto ainda cabe no limite de hoje; se não cabe nada, não oferece */const cL=expCoinLeft(),cOk=Math.min(coins,cL),xOk=expOrdem().reduce((a,m)=>a+Math.min(expXPLeft(m),mgXP(m,xp),Math.max(0,(m.lv+1)**3-1-m.xp)),0);if(!(cOk>0||xOk>0))return;
+async function fpadExpDobro(coins,xp){if(FPADON||!(coins>0||xp>0))return;const en=window.CVLANG==='en';/* EXP07_19NOV: calcula antes quanto ainda cabe no limite de hoje; se não cabe nada, não oferece */const cL=expCoinLeft(),cOk=Math.min(coins,cL),xOk=expOrdem().reduce((a,m)=>a+Math.min(expXPLeft(m),mgXP(m,xp),Math.max(0,(m.lv+1)**3-1-m.xp)),0);if(!(cOk>0||xOk>0)||!fpadPago())return;
   const j=await choose([(en?'DOUBLE IT · ':'DOBRAR · ')+fpadRot(),'OK'],{cadAsk:{q:en?`Double your haul? +${cOk} coins${xOk>0?` and +${Math.round(xOk)} XP`:''}`:`Quer dobrar a coleta? +${cOk} moedas${xOk>0?` e +${Math.round(xOk)} de experiência`:''}`,nf:1,cols:['#1f7a3a','#5a5470']},noCancel:true});
   if(j!==0||!await fpadDomRun('DOBRO DA COLETA','DOUBLE HAUL'))return;
   const c2=expCoinCap(coins);flags.coins=(flags.coins||0)+c2;let x2=0;
@@ -18149,9 +18155,8 @@ if(window.CVNATIVO){try{document.documentElement.classList.add('cvnativo');}catc
     let foi=0;const mk=(k,t,c,f,off)=>{const x=document.createElement('button');x.dataset.k=k;x.textContent=t;x.style.cssText=`width:min(330px,88vw);padding:16px 14px;border-radius:40px;border:4px solid #f6d36a;background:${c};color:#fff;font:inherit;font-size:22px;cursor:pointer;${off?'opacity:.45;filter:grayscale(1)':''}`;x.disabled=!!off;x.onclick=()=>{if(foi)return;foi=1;b.remove();f();};b.appendChild(x);};
     if(vid())mk('video',CVVIDEO.vip()?(E?'⭐ CONTINUE FREE':'⭐ CONTINUAR GRÁTIS'):(E?'📺 WATCH VIDEO AND CONTINUE':'📺 VER VÍDEO E CONTINUAR'),'#b0601a',async()=>{let ok=false;try{ok=await CVVIDEO.ver();}catch(_){}ok?sim():window.CVREVIVE.pede(sim,nao);});
     mk('gema',(E?'CONTINUE · ':'CONTINUAR · ')+REVG+' 💎','#7a3ad8',()=>{if(gems()<REVG)return window.CVREVIVE.pede(sim,nao);flags.gems=gems()-REVG;try{saveGame();}catch(_){}sim();},gems()<REVG);
-    if(window.CVEXGEMA&&CVEXGEMA.resta()>0)mk('ex',(E?'💪 30s EXERCISE = +':'💪 EXERCÍCIO 30s = +')+CVEXGEMA.G+' 💎','#1f7a3a',async()=>{await CVEXGEMA.faz();window.CVREVIVE.pede(sim,nao);});
     mk('nao',E?'GIVE UP':'DESISTIR','#8a2f2f',()=>nao());document.body.appendChild(b);}};})();
-/* EXGEMA22DEZ (Felipe 22/dez: 'agora você pode linkar o Impulse exercício para dar cristais para as pessoas nos jogos'): o exercício de 30s da FPimpulse dá G cristais, até MAX vezes por dia. Botão 💪 no mapa (ao lado da LOJA) e na tela de continuar da Muralha/Torres. #exg0 desliga. */
+/* EXGEMA22DEZ (Felipe 22/dez: 'agora você pode linkar o Impulse exercício para dar cristais para as pessoas nos jogos'): o exercício de 30s da FPimpulse dá G cristais, até MAX vezes por dia. Botão 💪 só no mapa (ao lado da LOJA). #exg0 desliga. */
 (function(){if(/[?#&]exg0/.test(location.href))return;const G5=5,MAX=6,en=()=>window.CVLANG==='en';
   /* janela do prêmio: fica na tela até tocar em OK */
   window.CVJANELA=function(tit,txt){const f=document.createElement('div');f.id='premioVid';f.style.cssText='position:fixed;inset:0;z-index:9995;background:rgba(6,12,30,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:CadBaloo,Fredoka,Arial,sans-serif;font-weight:800;text-align:center';
@@ -19769,8 +19774,8 @@ function ftDraw(w,t){const cs=w.cards,G=ftGeo(),k=G.k,X=v=>G.ox+v*k,Y=v=>G.oy+v*
     ['dois','botao_levar2_limpo',[551,1730,484,91],cs.dois?(cs.doisFeito?(EN?'TOOK 2 ✓':'LEVOU ✓'):(EN?'PICK 2!':'ESCOLHA 2!')):`${EN?'TAKE 2':'LEVAR 2'} · ${mcPrice('dois')}`,!cs.dois,[920,1753]],
     ['tres','botao_todas_cristais_limpo',[44,1852,484,88],`${EN?'ALL':'TODAS'} · ${mcPrice('tres')}`,!cs.dois,[413,1875]]];
   w._ftHits=[];for(const [kk,img,r,txt,on,cr] of Bt){const can=on&&g>=mcPrice(kk);di(img,r[0],r[1],r[2],r[3],on?(can?1:.55):.8);TX(txt,[r[0]+22,r[1]+18,345,57],35,'#ffffff','#241209');if(on&&!/[✓!]$/.test(txt))di('icone_cristal',cr[0],cr[1],55,43,can?1:.55);if(on)w._ftHits.push(['b',kk,r]);}
-  {const on=typeof fpadCan==='function'&&fpadCan(w),used=(w.fpadUsed||0)>=fpadMax(w);di('botao_todas_anuncio_limpo',551,1852,484,88,on?1:.55);di('icone_anuncio',588,1863,64,66,on?1:.55);
-    TX(used?(EN?'ALL · ✓':'TODAS · ✓'):(EN?'ALL · AD':'TODAS · ANÚNCIO'),[649,1868,359,57],35,'#ffffff','#0f3a10');if(on)w._ftHits.push(['ad',null,[551,1852,484,88]]);}
+  if(window.CVVIDEO){const on=typeof fpadCan==='function'&&fpadCan(w),used=(w.fpadUsed||0)>=fpadMax(w);di('botao_todas_anuncio_limpo',551,1852,484,88,on?1:.55);di('icone_anuncio',588,1863,64,66,on?1:.55);
+    TX(used?(EN?'ALL · ✓':'TODAS · ✓'):(EN?'ALL · AD':'TODAS · ANÚNCIO'),[649,1868,359,57],35,'#ffffff','#0f3a10');if(!used)w._ftHits.push(['ad',null,[551,1852,484,88]]);}
   /* nível na muralha */
   di('painel_niveis_limpo',28,1972,1028,361);TX(EN?'LEVEL ON THE WALL':'NÍVEL NA MURALHA',[241,1999,603,60],43,'#ffe26a','#241209');
   {const fr=Math.max(0,Math.min(1,w.wave/10)),PF=ftImg('barra_progresso_preenchimento');if(PF&&fr>0){const tx=191,ty=2066,tw=706*fr,th=38;b.save();b.beginPath();b.rect(X(tx),Y(ty),S(tw),S(th));b.clip();b.drawImage(PF,X(tx),Y(ty),S(706),S(th));b.restore();}}
@@ -19786,7 +19791,7 @@ function ftDraw(w,t){const cs=w.cards,G=ftGeo(),k=G.k,X=v=>G.ox+v*k,Y=v=>G.oy+v*
       if(inR([84,1430,913,160])){wPick(cs.i);return;}
       const inP=(r,b)=>dx>=r[0]-11&&dx<=r[0]+r[2]+11&&dy>=r[1]-15&&dy<=r[1]+r[3]+(b||15);/* TOQUEFT19NOV (M06): área de toque dos botões de baixo maior que a arte (≥44px no celular) */
       if(inP([238,1593,605,101])){if((w.rr||0)>0){w.rr--;w.cards=null;wOffer();try{tone([523,784],.06);}catch(e){}}else mcBuy('troca');return;}
-      for(const [ty,kk,r] of (w._ftHits||[]))if(inP(r,r[1]>1840?45:15)){if(ty==='b')mcBuy(kk);else if(fpadCan(w))fpadStart(w);return;}
+      for(const [ty,kk,r] of (w._ftHits||[]))if(inP(r,r[1]>1840?45:15)){if(ty==='b')mcBuy(kk);else fpadToca(w);return;}
       return;}
     return P.apply(this,arguments);};}
 /* /FORTALEZA13NOV */
@@ -20392,14 +20397,14 @@ window.__CT2=()=>{try{if(/[?#&]cartao0/.test(location.href)){localStorage.setIte
    2) NO FIM da fase: dobrar os fragmentos de carta que você ganhou (1 vez por recompensa).
    O prêmio só vem depois do exercício terminar; se fechar antes, fica só o normal. Fica anotado em flags.arAjuda (vitórias com ajuda e sem ajuda). */
 {const _ae=arEnd;arEnd=async function(why){const A=AR;try{if(A&&!A.over&&A.goal&&!A.mp&&why!=='win'&&A.lives<=0&&!A.vidaAd&&!FPADON&&typeof fpadDomRun==='function'){A.vidaAd=1;A.over=true;const en=window.CVLANG==='en';
-    const j=await choose([(en?'+1 LIFE · ':'+1 VIDA · ')+fpadRot(),en?'NO, THANKS':'NÃO, OBRIGADO'],{cadAsk:{q:fpadPago()?(en?`So close! Wave ${A.wave} of ${A.goal}. Keep going with 1 extra life?`:`Quase! Onda ${A.wave} de ${A.goal}. Quer continuar com 1 vida extra?`):en?`So close! Wave ${A.wave} of ${A.goal}. Do a 30s exercise break and keep going with 1 extra life?`:`Quase! Onda ${A.wave} de ${A.goal}. Faça 30s de exercício e continue com 1 vida extra?`,nf:1,cols:['#1f7a3a','#8a2f2f']},noCancel:true});
-    if(AR===A&&j===0&&await fpadDomRun('+1 VIDA','+1 LIFE')&&AR===A){A.over=false;A.lives=1;A.prot=240;A.vidaUsou=1;const AJ=flags.arAjuda||(flags.arAjuda={});AJ.vida=(AJ.vida|0)+1;try{saveGame();}catch(e){}try{arPop(W/2,arGeo().ty+20,en?'+1 LIFE!':'+1 VIDA!','#7cf08a');tone([523,659,784,1047],.08);}catch(e){}return;}
+    const ok=await ajudaPaga(en?`So close! Wave ${A.wave} of ${A.goal}. Keep going with 1 extra life?`:`Quase! Onda ${A.wave} de ${A.goal}. Quer continuar com 1 vida extra?`,en?'+1 LIFE':'+1 VIDA',CVREVIVE.G);
+    if(ok&&AR===A){A.over=false;A.lives=1;A.prot=240;A.vidaUsou=1;const AJ=flags.arAjuda||(flags.arAjuda={});AJ.vida=(AJ.vida|0)+1;try{saveGame();}catch(e){}try{arPop(W/2,arGeo().ty+20,en?'+1 LIFE!':'+1 VIDA!','#7cf08a');tone([523,659,784,1047],.08);}catch(e){}return;}
     A.over=false;}}catch(e){try{if(A)A.over=false;}catch(_){}}
   if(A&&A.goal&&!A.mp&&why==='win'){try{const AJ=flags.arAjuda||(flags.arAjuda={});if(A.vidaUsou)AJ.vitComAjuda=(AJ.vitComAjuda|0)+1;else AJ.vitSemAjuda=(AJ.vitSemAjuda|0)+1;}catch(e){}}
   return _ae.apply(this,arguments);};}
 {const _u=arUpdate;arUpdate=function(){const A=AR;if(A&&A.prot>0&&!A.over){A.prot--;const L=A.lives;A.lives=L+99;try{return _u.apply(this,arguments);}finally{if(AR===A)A.lives=L;}}return _u.apply(this,arguments);};}
 {const _fg=arFragGive;arFragGive=function(A,why){_fg.apply(this,arguments);try{if(A&&A.goal&&!A.mp&&A.fragGot)window.__arUltFrag={got:Object.assign({},A.fragGot),dob:0};}catch(e){}};}
-{const _as=arenaStage;arenaStage=async function(){window.__arUltFrag=null;const r=await _as.apply(this,arguments);try{const F=window.__arUltFrag;if(F&&!F.dob&&!FPADON&&typeof fpadDomRun==='function'&&Object.keys(F.got).length){const en=window.CVLANG==='en',n=Object.values(F.got).reduce((a,b)=>a+b,0);
+{const _as=arenaStage;arenaStage=async function(){window.__arUltFrag=null;const r=await _as.apply(this,arguments);try{const F=window.__arUltFrag;if(F&&!F.dob&&!FPADON&&fpadPago()&&Object.keys(F.got).length){const en=window.CVLANG==='en',n=Object.values(F.got).reduce((a,b)=>a+b,0);
     const j=await choose([(en?'DOUBLE · ':'DOBRAR · ')+fpadRot(),'OK'],{cadAsk:{q:en?`You got ${n} card fragments. Double them?`:`Você ganhou ${n} fragmentos de carta. Quer dobrar?`,nf:1,cols:['#1f7a3a','#5a5470']},noCancel:true});
     if(j===0&&!F.dob&&await fpadDomRun('DOBRO DOS FRAGMENTOS','DOUBLE FRAGMENTS')){F.dob=1;flags.arFrag=flags.arFrag||{};for(const sp in F.got)flags.arFrag[sp]=(flags.arFrag[sp]|0)+F.got[sp];const AJ=flags.arAjuda||(flags.arAjuda={});AJ.dobro=(AJ.dobro|0)+1;try{saveGame();}catch(e){}
       await say(en?`Doubled! +${n} card fragments.`:`Dobrou! +${n} fragmentos de carta.`);}}}catch(e){}return r;};}

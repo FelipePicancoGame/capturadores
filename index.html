@@ -1970,7 +1970,8 @@ function drawCfgArt(u){const ks=['cfg_fundo','cartao_opcao','seletor_personagem'
   b.restore();return true;}
 /* PRIVACIDADE14NOV (revisão App Store): política de privacidade e APAGAR MEUS DADOS dentro do jogo */
 async function privMenu(){const en=window.CVLANG==='en';
-  const j=await choose([en?'See privacy policy':'Ver política de privacidade',en?'Delete my data':'Apagar meus dados',en?'Back':'Voltar'],{noCancel:true,cadAsk:{q:en?'PRIVACY':'PRIVACIDADE',nf:1,cols:['#2f5fa8','#8a2f2f','#6a4a2a']}});
+  const PA=window.CVPRIVAD;let j=await choose([en?'See privacy policy':'Ver política de privacidade',...(PA?[en?'Ad privacy choices':'Escolhas de anúncios']:[]),en?'Delete my data':'Apagar meus dados',en?'Back':'Voltar'],{noCancel:true,cadAsk:{q:en?'PRIVACY':'PRIVACIDADE',nf:1,cols:['#2f5fa8',...(PA?['#1f7a3a']:[]),'#8a2f2f','#6a4a2a']}});
+  if(PA){if(j===1){await PA();return;}if(j>1)j--;}
   if(j===0){try{window.open('https://felipepicancogame.github.io/capturadores/privacidade.html','_blank');}catch(e){}return;}
   if(j!==1)return;
   const k=await choose([en?'DELETE EVERYTHING':'APAGAR TUDO',en?'Cancel':'Cancelar'],{noCancel:true,cadAsk:{q:en?'This deletes your whole game on this phone and asks us to remove your name from the players list. It cannot be undone.':'Isso apaga TODO o seu jogo neste aparelho e pede pra tirar seu nome da lista de jogadores. Não dá pra desfazer.',nf:1,cols:['#8a2f2f','#1f7a3a']}});
@@ -18203,9 +18204,11 @@ if(window.CVNATIVO){try{document.documentElement.classList.add('cvnativo');}catc
   const ADSIDS=ADSANDROID?(ADSAND&&!/[?#&]adsteste/.test(location.href)?ADSAND:{app:'ca-app-pub-3940256099942544~3347511713',premio:'ca-app-pub-3940256099942544/5224354917',entre:'ca-app-pub-3940256099942544/1033173712'}):/[?#&]adsteste/.test(location.href)?{app:'ca-app-pub-3940256099942544~1458002511',premio:'ca-app-pub-3940256099942544/1712485313',entre:'ca-app-pub-3940256099942544/4411468910'}:{app:'ca-app-pub-9482139825936910~5086255730',premio:'ca-app-pub-9482139825936910/7641421833',entre:'ca-app-pub-9482139825936910/2900231045'};
   const MAXDIA=25,Q=10,en=()=>window.CVLANG==='en';let A=null,pronto=false,init=false,npa=true;
   const dia=()=>new Date().toDateString(),usados=()=>{const v=flags.vid;return v&&v.d===dia()?v.n:0;};
+  /* PRIVEUROPA23DEZ: onde a lei exige (Europa, Reino Unido, Suíça), o jogador pode mudar a escolha dos anúncios em Opções › Privacidade */
+  async function priv(){try{const c=await A.requestConsentInfo();window.CVPRIVAD=c&&c.privacyOptionsRequirementStatus==='REQUIRED'?async()=>{try{await A.showPrivacyOptionsForm();}catch(_){try{toast(en()?'Could not open it now. Try again later.':'Não deu pra abrir agora. Tente mais tarde.');}catch(e){}}}:null;}catch(_){}}
   async function start(){if(init)return;const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;if(!P)return;init=true;A=P;ouve();
     try{const t=await A.trackingAuthorizationStatus();if(t&&t.status==='notDetermined')await A.requestTrackingAuthorization();const t2=await A.trackingAuthorizationStatus();npa=!(t2&&t2.status==='authorized');}catch(_){npa=true;}
-    try{const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED'){const r=await A.showConsentForm();if(r&&r.status==='OBTAINED'){}}}catch(_){}
+    try{const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED'){const r=await A.showConsentForm();if(r&&r.status==='OBTAINED'){}}priv();}catch(_){}
     try{await A.initialize({tagForChildDirectedTreatment:false,tagForUnderAgeOfConsent:false,maxAdContentRating:'Teen'});}catch(_){}
     carrega();carregaI();}
   let ipronto=false,iult=0,ifases=0;const t0=Date.now();

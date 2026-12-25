@@ -77,8 +77,11 @@ final class CVPartes {
     private boolean semLimite() {
         try {
             ConnectivityManager m = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
-            return m.getActiveNetwork() != null && !m.isActiveNetworkMetered();
+            boolean rede = m.getActiveNetwork() != null, paga = m.isActiveNetworkMetered();
+            if (!rede || paga) aviso("não adianta agora: rede " + rede + " paga " + paga);
+            return rede && !paga;
         } catch (Exception e) {
+            aviso("rede: " + e);
             return false;
         }
     }

@@ -31,6 +31,7 @@ jobs:
       - run: python3 prep.py
         env:
           VCODE: ${{ inputs.vcode }}
+          VNAME: '1.0.2'
           ADMOB_APP: ca-app-pub-9482139825936910~7983794464
       - name: Montar o pacote (de loja se houver chave; senão de teste)
         timeout-minutes: 40

@@ -124,7 +124,7 @@ final class CVPartes {
                 aviso(base + p + " tamanho " + d.length + " esperado " + n);
                 return false;
             }
-            File f = local(p), tmp = File.createTempFile("cv", ".tmp", pasta);
+            File f = local(p), tmp = File.createTempFile("cvp", ".tmp", pasta);
             try (FileOutputStream o = new FileOutputStream(tmp)) {
                 o.write(d);
             }

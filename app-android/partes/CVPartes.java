@@ -111,12 +111,19 @@ final class CVPartes {
             c = (HttpURLConnection) new URL(base + Uri.encode(p, "/")).openConnection();
             c.setConnectTimeout(15000);
             c.setReadTimeout(25000);
-            if (c.getResponseCode() != 200) return false;
+            int cod = c.getResponseCode();
+            if (cod != 200) {
+                aviso(base + p + " codigo " + cod);
+                return false;
+            }
             byte[] d;
             try (InputStream i = c.getInputStream()) {
                 d = tudo(i);
             }
-            if (d.length != n) return false;
+            if (d.length != n) {
+                aviso(base + p + " tamanho " + d.length + " esperado " + n);
+                return false;
+            }
             File f = local(p), tmp = File.createTempFile("cv", ".tmp", pasta);
             try (FileOutputStream o = new FileOutputStream(tmp)) {
                 o.write(d);
@@ -124,11 +131,18 @@ final class CVPartes {
             if (tmp.renameTo(f)) return true;
             tmp.delete();
             return false;
-        } catch (IOException e) {
+        } catch (Exception e) {
+            aviso(base + p + " " + e);
             return false;
         } finally {
             if (c != null) c.disconnect();
         }
+    }
+
+    private static int avisos;
+
+    private static void aviso(String t) {
+        if (avisos++ < 40) Log.i("CVPARTES", t);
     }
 
     private static String tipo(String p) {

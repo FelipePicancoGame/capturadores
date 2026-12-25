@@ -39,7 +39,7 @@ function omit({rel, abs}) {
   if (tokens.has(stem)) return false;
   return createHash('sha256').update(fs.readFileSync(abs)).digest('hex') === audited[rel];
 }
-// PARTES=1 (so iPhone por enquanto): o que esta em tools/partes/partes.json fica fora do app e baixa
+// PARTES=1 (iPhone e Android): o que esta em tools/partes/partes.json fica fora do app e baixa
 // depois do site do jogo (app-ios/partes). Ver tools/partes/LEIA.md.
 const partes = process.env.PARTES === '1' && !full
   ? new Map(JSON.parse(fs.readFileSync(path.join(root, 'tools/partes/partes.json'), 'utf8'))) : new Map();

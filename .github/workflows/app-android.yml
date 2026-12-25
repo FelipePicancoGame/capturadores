@@ -10,12 +10,16 @@ on:
       vcode:
         description: 'número da versão (inteiro)'
         default: '1'
+      partes:
+        description: '1 = app pequeno, o resto baixa depois; 0 = jogo inteiro'
+        default: '1'
 jobs:
   android:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: app-android}}
     env:
       SEMENTE: ${{ secrets.ANDROID_SEMENTE }}
+      PARTES: ${{ inputs.partes }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +27,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 21}
       - run: pip install pillow cryptography
-      - run: npm install --legacy-peer-deps && npm run www
+      - run: npm install --legacy-peer-deps && if [ "$PARTES" = 1 ]; then python3 partes/aplica.py; fi && npm run www && du -sh www
       - run: npx cap add android && npx cap sync android && rm -rf www
       - name: Chave de envio (só se o segredo ANDROID_SEMENTE existir)
         if: env.SEMENTE != ''
@@ -55,7 +59,7 @@ jobs:
           java -jar bundletool.jar build-apks --bundle=$AAB --output=u.apks --mode=universal $KS
           unzip -o u.apks universal.apk && rm u.apks && ls -la universal.apk
           if [ -n "$CHAVE_ARQ" ]; then mkdir -p saida && mv $AAB saida/tame-rush-${{ inputs.vcode }}.aab; fi
-          rm -rf android/app/build android/gameassets/build envio.p12
+          rm -rf android/app/build android/gameassets envio.p12
           df -h . | tail -1
       - uses: actions/upload-artifact@v4
         if: env.CHAVE_ARQ != ''
@@ -95,7 +99,7 @@ jobs:
             sleep 25
             adb exec-out screencap -p > fotos/04_toque2.png
             adb logcat -d > fotos/logcat.txt || true
-            grep -i -E "Capacitor/Console|chromium.*(Uncaught|Error)|AndroidRuntime|FATAL" fotos/logcat.txt | tail -60 || true
+            grep -i -E "CVPARTES|Capacitor/Console|chromium.*(Uncaught|Error)|AndroidRuntime|FATAL" fotos/logcat.txt | tail -60 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

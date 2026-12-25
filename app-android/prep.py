@@ -14,26 +14,30 @@ if 'com.google.android.gms.ads.APPLICATION_ID' not in s:
     s=s.replace('</application>','    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="%s"/>\n    </application>'%ADMOB,1)
 if 'android.permission.CAMERA' not in s:
     s=s.replace('</manifest>','    <uses-permission android:name="android.permission.CAMERA"/>\n    <uses-feature android:name="android.hardware.camera" android:required="false"/>\n</manifest>',1)
+if 'ACCESS_NETWORK_STATE' not in s:
+    s=s.replace('</manifest>','    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n</manifest>',1)
 if 'android:screenOrientation' not in s:
     s=s.replace('<activity','<activity android:screenOrientation="fullUser"',1)
 open(p,'w').write(s)
-# 2 pacote de recursos
+# 2 pacote de recursos (só quando o jogo vai inteiro; com PARTES=1 o app é pequeno e tudo fica no próprio app)
+PARTES=os.environ.get('PARTES')=='1'
 pub=APP+'/src/main/assets/public'; dst=A+'/gameassets/src/main/assets/public'
-os.makedirs(dst,exist_ok=True)
-for d in ('assets','blobs'):
-    if os.path.isdir(pub+'/'+d): shutil.move(pub+'/'+d,dst+'/'+d)
-open(A+'/gameassets/build.gradle','w').write('''plugins { id 'com.android.asset-pack' }
+if not PARTES:
+    os.makedirs(dst,exist_ok=True)
+    for d in ('assets','blobs'):
+        if os.path.isdir(pub+'/'+d): shutil.move(pub+'/'+d,dst+'/'+d)
+    open(A+'/gameassets/build.gradle','w').write('''plugins { id 'com.android.asset-pack' }
 assetPack {
     packName = "gameassets"
     dynamicDelivery { deliveryType = "install-time" }
 }
 ''')
-p=A+'/settings.gradle'; s=open(p).read()
-if "':gameassets'" not in s: open(p,'w').write(s.rstrip()+"\ninclude ':gameassets'\n")
+    p=A+'/settings.gradle'; s=open(p).read()
+    if "':gameassets'" not in s: open(p,'w').write(s.rstrip()+"\ninclude ':gameassets'\n")
 # 3 app/build.gradle: pacote, versão, assinatura (quando houver chave)
 p=APP+'/build.gradle'; s=open(p).read()
 s=re.sub(r'versionCode\s+\d+','versionCode '+VCODE,s,1); s=re.sub(r'versionName\s+"[^"]*"','versionName "'+VNAME+'"',s,1)
-if 'assetPacks' not in s:
+if 'assetPacks' not in s and not PARTES:
     s=s.replace('android {','android {\n    assetPacks = [":gameassets"]',1)
 if os.environ.get('CHAVE_ARQ') and 'signingConfigs' not in s:
     s=s.replace('    buildTypes {','''    signingConfigs {

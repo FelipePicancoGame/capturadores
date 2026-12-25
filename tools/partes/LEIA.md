@@ -5,4 +5,4 @@
 - `mobile-pack.cjs` com `PARTES=1` separa e grava `www/partes.json` com os tamanhos e o commit; o arquivo vem do site e, se o tamanho não bater (arte trocada no site), vem do commit exato no GitHub.
 - iPhone: `app-ios/partes/Partes.swift` (colado no Capacitor por `aplica.py`). Guarda em Application Support/partes, fora do backup do iCloud. Adiantado = só Wi-Fi; pedido na hora = qualquer internet.
 - Jogo: bloco PARTES22DEZ no index.html. Teste sem enviar nada: workflow `app-iphone-teste`.
-- ANDROID ainda vai inteiro.
+- Android: `app-android/partes/CVPartes.java` (posto no Capacitor por `aplica.py`), guarda em no_backup/partes. Teste: workflow `app-android-teste`. `app-android` com partes=1 (padrão) monta o pequeno.

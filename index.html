@@ -18161,7 +18161,7 @@ if(window.CVNATIVO){try{document.documentElement.classList.add('cvnativo');}catc
     const q=quem(),ch=[J.sha,q.l,q.g,q.f,q.n,q.m.slice().sort().join()].join('|');let feito='';try{feito=localStorage.getItem(K)||'';}catch(e){}
     if(feito===ch){await nap(30000);continue;}
     const L=lista(q);Object.assign(st,{fez:0,tot:L.length,novo:0,falhou:0});let i=0,avisou=0,semwifi=0,mudou=false;
-    const um=async()=>{while(i<L.length&&!mudou){const it=L[i++],t=performance.now();let s=0;try{s=(await fetch(it[1]+'?pre=1')).status;}catch(e){}
+    const um=async()=>{while(i<L.length&&!mudou){const it=L[i++],t=performance.now();let s=0;try{const r=await fetch(it[1]+'?pre=1');s=r.status;if(s===200&&(await r.text())==='0')s=503;}catch(e){}
       if(s===200){st.fez++;semwifi=0;const d=performance.now()-t;if(d>60){st.novo++;if(st.novo===25&&!avisou){avisou=1;try{rwToast(window.CVLANG==='en'?'⬇ Downloading new content while you play…':'⬇ Baixando conteúdo novo enquanto você joga…');}catch(e){}}await nap(MGMODES[G.mode]?350:90);}}
       else{semwifi++;if(semwifi>=4){i=Math.max(0,i-1);await nap(60000);}else st.falhou++;}
       if(st.fez%40===0){const r=quem();if(r.l!==q.l||r.g!==q.g||r.f!==q.f)mudou=true;}}};

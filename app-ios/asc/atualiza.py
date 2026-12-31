@@ -3,20 +3,20 @@
 import os,time,json,jwt,requests
 APP_BUNDLE='com.capturadoresdovale.app';B='https://api.appstoreconnect.apple.com'
 VERSAO=os.environ['VERSAO'].strip();BUILD=os.environ['BUILD'].strip();ENVIAR=os.environ.get('ENVIAR')=='1'
-NOVO={'en-US':"""• Towers: a new full-screen map. Enemies now walk in from the very top of the screen.
-• Monsters: corrected drawings, sizes and positions in Team, Battle, Arena, Expedition and Wall.
-• Horde and Towers: the scoreboard no longer sits behind the iPhone camera.
+NOVO={'en-US':"""• Wall: starting cards now give the full value shown in the shop, and the card texts show the correct numbers.
+• Wall: monsters no longer change size when they attack.
+• The game uses less memory in long play sessions.
 • Other improvements and fixes.""",
-'pt-BR':"""• Torres: mapa novo na tela toda. Os inimigos agora entram andando pela borda de cima.
-• Monstrinhos: desenhos, tamanhos e posições corrigidos em Equipe, Batalha, Arena, Expedição e Muralha.
-• Horda e Torres: o placar não fica mais atrás da câmera do iPhone.
+'pt-BR':"""• Muralha: as cartas de "Começar com" agora dão o valor inteiro mostrado na loja, e os textos mostram os números certos.
+• Muralha: os monstrinhos não mudam mais de tamanho ao atacar.
+• O jogo usa menos memória em partidas longas.
 • Outras melhorias e correções."""}
 # Felipe 23/dez: o anúncio entre partidas não é opcional, então a descrição diz que contém anúncios
 TROCA=[('Free to play, with optional purchases and optional ads.','Free to play. Contains ads and optional purchases.'),('Grátis, com compras e anúncios opcionais.','Grátis. Contém anúncios e compras opcionais.')]
 NOTAS="""Thank you for reviewing this update of Valekin: Tame Rush.
 
 - No account or login is needed. The game starts right away; tap NEW GAME and follow the short intro.
-- New in this update: a new full-screen map in the Towers mode, corrected monster art, sizes and positions, and layout fixes around the iPhone camera area.
+- New in this update: corrected card values and texts in the Wall mode, consistent monster sizes while attacking, and lower memory use in long sessions.
 - Players in the EEA, UK and Switzerland can change their ad consent choices in Options > Privacy.
 - Art and voice files for later parts of the game are downloaded over HTTPS from our own site as the player progresses (in advance on Wi-Fi only; a file needed right now is fetched when it is needed). Only images, audio and similar game assets are downloaded this way, no code.
 - In-app purchases: on the map, tap SHOP (top left), then the Crystals tab. "Restore purchases" is at the bottom of that screen.
